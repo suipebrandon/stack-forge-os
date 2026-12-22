@@ -1,43 +1,37 @@
-# Stack Forge OS — Program Workspace (SDLC Baseline)
+# Stack Forge OS
 
-> Source of truth: `Stack_Forge_OS_SRS_v0.1.pdf` (12 pages, 19 Oct 2026) + System Architecture diagram.
-> Method: Iterative SDLC per SRS §5. **Do not build everything at once.** Gate each milestone.
+A Fedora-based desktop OS where people install Linux, Windows, Android and web apps from one store, without choosing the technology that runs them.
 
-## Where we are (SDLC)
+**Status: Stage 0 (foundation).** Nothing is released, and the ISO has not yet passed a boot test. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
-- [x] Phase 2 — Requirements: SRS v0.1 baseline DONE (needs SAS to close gaps)
-- [ ] Phase 3 — Architecture: SAS v0.1 IN PROGRESS (`architecture/SAS-v0.1.md`)
-- [ ] Phase 4 — Prototype: PoCs for boot → desktop → Flatpak → updates
-- [ ] Phase 5+ — Incremental MVP-1 → MVP-2 → MVP-3
+> **Warning:** do not boot any ISO built before 2026-12-21 on a real PC. Those builds used an unattended installer that erases the first disk it finds.
 
-## Repo layout (per SRS §28)
+## Build and test
 
-```
-stack-forge-os/
-  architecture/       SAS, validation report, ADRs
-  os/base-image/      bootc Containerfile + build scripts (Linux builder only)
-  os/configuration/   users, systemd, flatpak remotes, branding
-  installer/          Calamares config + partitioning plan
-  stack-store/        app metadata schema + validator (differentiator #1)
-  runtime-manager/    resolver + per-runtime backends (differentiator #2)
-  desktop/            Plasma defaults, portals, settings
-  gaming/             Steam/Proton/Gamescope/GameMode policy
-  security/           Secure Boot, signing, sandbox policy, SBOM
-  testing/            test plan + compatibility matrices
-  ci/                 GitHub Actions: image → sign → ISO → test
-  docs/               DECISIONS, ROADMAP, TRACEABILITY
+On Ubuntu or another x86_64 Linux system:
+
+```bash
+python3 preflight.py                 # quick checks
+python3 -m pytest testing            # unit tests
+bash os/base-image/build.sh          # builds os/base-image/output/stackforge-mvp1.iso
 ```
 
-## Critical constraint
+Setup and VM instructions: [os/base-image/README.md](os/base-image/README.md).
 
-**You cannot build a bootable Linux ISO on Windows / Next.js directly.**
-This folder (`FirmAnt/`) is a marketing website. OS builds MUST run on Linux:
-WSL2 + Fedora toolbox, or Fedora 41+ VM, or GitHub Actions runner.
-See `os/base-image/README.md` and `ci/build-iso.yml`.
+## What exists today
 
-## Next actions (in order)
+| Path | Contents |
+|---|---|
+| `os/base-image/` | OS image recipe, installer settings, build script |
+| `runtime-manager/` | Resolver prototype: picks the runtime for an app |
+| `stack-store/` | App metadata schema and an example |
+| `testing/` | Unit tests and the test plan |
+| `architecture/` | SAS (design), validation report, decision records (ADRs) |
+| `docs/` | Roadmap and decision log |
+| `.github/workflows/` | CI: tests, then the ISO build |
 
-1. Read `architecture/SAS-v0.1.md` and `docs/DECISIONS.md`
-2. Provision Linux builder (see ROADMAP M0)
-3. Run M1 prototype: `os/base-image/build.sh` → VM boot → Flatpak hello
-4. Only then start Stack Store resolver prototype (`runtime-manager/`)
+Planned folders, created when their stage starts: `desktop/`, `gaming/`, `security/`.
+
+## Starting a new Claude chat
+
+Ask it to read `docs/ROADMAP.md`, `docs/DECISIONS.md` and `architecture/ADRs.md` first.

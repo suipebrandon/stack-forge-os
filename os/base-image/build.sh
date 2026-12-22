@@ -1,25 +1,59 @@
 #!/usr/bin/env bash
-# MVP-1 ISO build — MUST run on Linux (Fedora 41+ or GH Action). Not Windows.
+# Build the Stack Forge OS installer ISO. Runs on Linux (tested target: Ubuntu)
+# and in GitHub Actions. Any failure stops the script with a non-zero exit code.
+#
+# Usage: bash os/base-image/build.sh
 set -euo pipefail
-IMAGE="ghcr.io/stackforge/stackforge-mvp1:latest"
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+IMAGE="localhost/stackforge-mvp1:dev"
+BUILDER="quay.io/centos-bootc/bootc-image-builder:latest"
 OUT="output"
+ISO_NAME="stackforge-mvp1.iso"
 
+fail() { echo "ERROR: $*" >&2; exit 1; }
+
+command -v podman >/dev/null || fail "podman is not installed (sudo apt install podman)"
+[[ "$(uname -m)" == "x86_64" ]] || fail "only x86_64 builds are supported in MVP-1"
+getent hosts mirrors.fedoraproject.org >/dev/null \
+  || fail "cannot look up mirrors.fedoraproject.org: check your internet connection or DNS"
+
+# Ubuntu 26.04 loads an AppArmor profile that also restricts the ISO builder's
+# sandbox and makes it fail with "mount: ... permission denied". Stop early and
+# explain: this script never changes your security settings itself.
+if sudo grep -qs '^unpriv_bwrap .*(enforce)' /sys/kernel/security/apparmor/profiles; then
+  fail "the AppArmor profile bwrap-userns-restrict blocks the ISO builder. See 'Ubuntu 26.04' in os/base-image/README.md"
+fi
+
+# Both containers use this computer's own network (--network=host). Podman's
+# separate container network can lose DNS because of a firewall, VPN or Docker.
 mkdir -p "$OUT"
+# Remove earlier results so an old ISO can never be mistaken for a new one.
+sudo rm -rf "${OUT:?}/bootiso"
+rm -f "${OUT:?}/${ISO_NAME:?}" "${OUT:?}/SHA256SUMS"
 
-echo "[1/4] Building bootc container..."
-sudo podman build -t "$IMAGE" -f Containerfile .
+echo "[1/3] Building the OS image..."
+sudo podman build --network=host --pull=newer -t "$IMAGE" -f Containerfile .
 
-echo "[2/4] Generating SBOM..."
-syft "$IMAGE" -o spdx-json="$OUT/sbom.spdx.json" || echo "syft missing — dnf install syft"
-
-echo "[3/4] Building ISO via bootc-image-builder..."
-sudo podman run --rm --privileged --security-opt label=type:unconfined_t \
-  -v ./config.toml:/config.toml:ro -v ./$OUT:/output \
+echo "[2/3] Building the installer ISO (this can take a while)..."
+sudo podman run --rm --privileged --network=host --pull=newer \
+  --security-opt label=type:unconfined_t \
+  -v "$PWD/config.toml:/config.toml:ro" \
+  -v "$PWD/$OUT:/output" \
   -v /var/lib/containers/storage:/var/lib/containers/storage \
-  quay.io/centos-bootc/bootc-image-builder:latest \
-  --type iso --config /config.toml "$IMAGE"
+  -v stackforge-iso-store:/store \
+  -v stackforge-iso-rpmmd:/rpmmd \
+  "$BUILDER" \
+  --type anaconda-iso --rootfs btrfs --config /config.toml \
+  --chown "$(id -u):$(id -g)" \
+  "$IMAGE"
 
-echo "[4/4] Sign checksum..."
-sha256sum $OUT/*.iso > $OUT/SHA256SUMS
-cosign sign-blob --yes $OUT/SHA256SUMS --output-signature $OUT/SHA256SUMS.sig || echo "cosign: configure keyless in CI"
-echo "DONE: $OUT/*.iso — test with: qemu-system-x86_64 -enable-kvm -m 4096 -cdrom $OUT/*.iso -boot d"
+echo "[3/3] Collecting the ISO..."
+[[ -s "$OUT/bootiso/install.iso" ]] || fail "the builder finished but produced no ISO"
+mv "$OUT/bootiso/install.iso" "$OUT/$ISO_NAME"
+(cd "$OUT" && sha256sum "$ISO_NAME" > SHA256SUMS)
+
+ls -lh "$OUT/$ISO_NAME"
+echo "DONE: $PWD/$OUT/$ISO_NAME"
+echo "Test it in a virtual machine first: see os/base-image/README.md"

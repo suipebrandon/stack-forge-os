@@ -1,4 +1,19 @@
-# BIB expects filesystem customizations as an array of tables, not a single table/map.
-[[customizations.filesystem]]
-mountpoint = "/"
-minsize = "10GiB"
+# Installer settings for bootc-image-builder (used by build.sh and by CI).
+#
+# SAFETY: without a kickstart, this ISO type installs UNATTENDED and erases the
+# first disk it finds. The kickstart below makes the installer ask the user.
+# Never add clearpart, autopart, zerombr or ignoredisk here:
+# preflight.py and testing/test_build_config.py reject them.
+[customizations.installer.kickstart]
+contents = """
+graphical
+xconfig --startxonboot
+"""
+
+# Screens the interactive installer needs (language/keyboard, time zone, users).
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Localization",
+  "org.fedoraproject.Anaconda.Modules.Timezone",
+  "org.fedoraproject.Anaconda.Modules.Users",
+]

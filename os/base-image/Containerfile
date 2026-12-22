@@ -1,19 +1,38 @@
 # SPDX-License-Identifier: Apache-2.0
-# Stack Forge OS MVP-1 base image — bootc pattern (RUN ON LINUX ONLY)
-# Fedora 42 Bootc (supported; Kinoite :41 tag is EOL/unauthorized as of Oct 2026).
-# KDE Plasma added on top — do not build DE/kernel from source (SRS AR-04).
-FROM quay.io/fedora/fedora-bootc:42
+# Stack Forge OS MVP-1 base image (bootc). Build with ./build.sh on Linux.
+# Fedora 45 + KDE Plasma. We reuse Fedora packages and never build the
+# kernel or desktop from source (SRS AR-04).
+#
+# Every step must be able to FAIL the build. Do not add "|| true" here.
+FROM quay.io/fedora/fedora-bootc:45
 
-# KDE Plasma desktop + base tools (keep layer small for MVP-1)
+# Plasma desktop, login screen, hardware integration, Flatpak, rollback service.
+# greenboot-default-health-checks is left out on purpose: those checks target
+# servers. Stage 3 adds desktop checks of our own (see docs/DECISIONS.md).
 RUN dnf install -y \
-      plasma-desktop sddm \
-      greenboot greenboot-default-health-checks \
-      flatpak NetworkManager-wifi bluez pipewire wireplumber \
-      && dnf clean all \
-      && systemctl enable greenboot-healthcheck greenboot-task-runner NetworkManager bluetooth sddm \
-      && bootc container lint --no-truncate || true
+      plasma-desktop plasma-login-manager kcm-plasmalogin \
+      konsole dolphin \
+      plasma-nm plasma-pa bluedevil kscreen powerdevil \
+      xdg-desktop-portal-kde flatpak flatpak-kcm \
+      NetworkManager-wifi bluez pipewire pipewire-pulseaudio wireplumber \
+      default-fonts-core-sans \
+      greenboot \
+    && dnf clean all
+
+# Flathub is configured under /etc, not with "flatpak remote-add": that command
+# writes to /var, which bootc does not update after the first install.
+RUN curl --fail --silent --show-error --location --retry 3 --create-dirs \
+      --output /etc/flatpak/remotes.d/flathub.flatpakrepo \
+      https://dl.flathub.org/repo/flathub.flatpakrepo \
+    && grep -q '^\[Flatpak Repo\]' /etc/flatpak/remotes.d/flathub.flatpakrepo
+
+RUN systemctl enable NetworkManager.service bluetooth.service greenboot-healthcheck.service \
+    && systemctl enable --force plasmalogin.service \
+    && systemctl set-default graphical.target
 
 LABEL org.stackforge.os="stack-forge-os" \
       org.stackforge.version="mvp1" \
       org.opencontainers.image.title="Stack Forge OS MVP-1"
 
+# Keep last: checks the finished image.
+RUN bootc container lint

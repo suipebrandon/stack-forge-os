@@ -1,45 +1,84 @@
-    # Pre-commit check — run BEFORE git commit. Validates everything Windows CAN validate.
-# It CANNOT build the ISO (needs privileged Linux + podman). Full proof = CI on a branch.
-# Usage: python preflight.py
-import sys, pathlib
-root = pathlib.Path(__file__).parent
-ok = True
-def check(name, fn):
-    global ok
-    try:
-        fn(); print(f"PASS {name}")
-    except Exception as e:
-        ok = False; print(f"FAIL {name}: {e}")
+"""Quick checks to run before committing. Needs Python 3.11+ and PyYAML.
 
-def yaml_valid():
-    import yaml  # pip install pyyaml
-    y = yaml.safe_load(open(root / ".github/workflows/stackforge-iso.yml").read())
-    assert "jobs" in y and "build-iso" in y["jobs"], "jobs/build-iso missing"
-    bib = str(y["jobs"]["build-iso"]["steps"])
-    assert "localhost/stackforge-mvp1:ci" in bib, "localhost/ tag missing"
-    assert "/var/lib/containers/storage:/var/lib/containers/storage" in bib, "storage mount missing"
-    assert "--rootfs btrfs" in bib, "--rootfs missing"
+Usage: python3 preflight.py
+It cannot prove the ISO works: only a real build and boot test can.
+"""
+import pathlib
+import re
+import sys
+import tomllib
 
-def toml_block_valid():
-    import tomllib
-    txt = open(root / ".github/workflows/stackforge-iso.yml").read()
-    start = txt.index("cat > config/config.toml")
-    block = txt[start:txt.index("EOF", start)].split("<<'EOF'")[1]
-    tomllib.loads(block)
+ROOT = pathlib.Path(__file__).resolve().parent
+FEDORA = "45"
+# Kickstart commands that would let the installer touch disks without asking.
+DISK_COMMANDS = {"clearpart", "autopart", "zerombr", "ignoredisk", "part", "partition", "reqpart"}
 
-def containerfile_valid():
-    c = open(root / "os/base-image/Containerfile").read()
-    assert c.strip().startswith("#") or c.startswith("FROM"), "missing FROM"
-    assert "FROM quay.io/fedora/fedora-bootc:42" in c, "base must be fedora-bootc:42"
-    assert "plasma-desktop" in c, "Plasma missing"
 
-def shell_syntax_hint():
-    y = open(root / ".github/workflows/stackforge-iso.yml").read()
-    assert "set -x" in y and "$PWD/output" in y, "BIB step malformed"
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
 
-check("workflow YAML", yaml_valid)
-check("config.toml block", toml_block_valid)
-check("Containerfile", containerfile_valid)
-check("shell step shape", shell_syntax_hint)
-print("RESULT:", "ALL LOCAL CHECKS PASS - push to branch for full ISO proof" if ok else "FIX FAILS ABOVE FIRST")
-sys.exit(0 if ok else 1)
+
+def code_lines(text):
+    """Lines with comments and blank lines removed."""
+    lines = (line.strip() for line in text.splitlines())
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def check_workflow():
+    import yaml
+    jobs = yaml.safe_load(read(".github/workflows/stackforge-iso.yml"))["jobs"]
+    steps = jobs["build-iso"]["steps"]
+    assert any("os/base-image/build.sh" in s.get("run", "") for s in steps), "CI must run build.sh"
+    uploads = [s for s in steps if "upload-artifact" in s.get("uses", "")]
+    assert uploads, "ISO upload step missing"
+    assert uploads[0]["with"].get("if-no-files-found") == "error", "a missing ISO must fail CI"
+
+
+def check_installer_is_interactive():
+    config = tomllib.loads(read("os/base-image/config.toml"))
+    kickstart = config["customizations"]["installer"]["kickstart"]["contents"]
+    commands = {line.split()[0] for line in code_lines(kickstart)}
+    assert commands, "empty kickstart: the ISO would erase the first disk unattended"
+    assert not commands & DISK_COMMANDS, f"unsafe disk commands: {sorted(commands & DISK_COMMANDS)}"
+    assert "graphical" in commands, "installer must be graphical"
+
+
+def check_containerfile():
+    code = "\n".join(code_lines(read("os/base-image/Containerfile")))
+    assert re.search(rf"^FROM quay\.io/fedora/fedora-bootc:{FEDORA}$", code, re.M), \
+        f"base must be fedora-bootc:{FEDORA}"
+    assert "|| true" not in code, "'|| true' hides build failures"
+    for item in ("plasma-desktop", "plasmalogin.service", "flathub.flatpakrepo", "bootc container lint"):
+        assert item in code, f"{item} missing"
+
+
+def check_build_script():
+    code = "\n".join(code_lines(read("os/base-image/build.sh")))
+    assert "set -euo pipefail" in code, "build.sh must stop on errors"
+    assert "--config /config.toml" in code, "build.sh must use the safe installer config"
+    assert "bootiso/install.iso" in code, "build.sh must check that the ISO exists"
+
+
+CHECKS = {
+    "GitHub workflow": check_workflow,
+    "installer asks before touching disks": check_installer_is_interactive,
+    "Containerfile": check_containerfile,
+    "build.sh": check_build_script,
+}
+
+
+def main():
+    ok = True
+    for name, check in CHECKS.items():
+        try:
+            check()
+            print(f"PASS {name}")
+        except Exception as error:
+            ok = False
+            print(f"FAIL {name}: {error!r}")
+    print("RESULT:", "all checks pass" if ok else "fix the failures above")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

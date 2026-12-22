@@ -1,42 +1,45 @@
-# Stack Forge OS — Implementation Roadmap (MVP-gated, incremental)
+# Stack Forge OS: Roadmap to 1.0
 
-> Rule: No milestone starts until prior gate passes. Each milestone ends with boot/test evidence.
+Updated 2026-12-21. Plan for one person plus Claude, at 10-15 hours a week.
+Times are estimates, not promises.
 
-## M0 — Builder + Decisions (Week 1) — YOU ARE HERE
-- [x] SRS v0.1 read + validation (this workspace)
-- [ ] Freeze D1,D2,D5,D11 in SAS (need Product Owner sign)
-- [ ] Provision builder: Fedora 41 VM (8c/16GB/100GB) OR WSL2+Fedora + QEMU/KVM. Windows CANNOT build ISO.
-  ```powershell
-  wsl --install -d FedoraLinux-42  # then inside: sudo dnf install -y podman qemu-kvm virt-manager
-  ```
-- Gate: `podman --version && qemu-system-x86_64 --version` + ADR sign-off
-- Test: none (env check)
+**Rule: a stage starts only when the previous stage has passed its gate, with evidence** (screenshot, log or test result).
 
-## M1 — Bootable Desktop + Flatpak (MVP-1 core, Weeks 2-4) PRIORITY #1
-Deliverable: `stackforge-mvp1.iso` boots in QEMU, installs via Calamares, reaches Plasma, installs Flatpak app.
-Tasks:
-1. `os/base-image/Containerfile` from `quay.io/fedora-atomic-desktops/kinoite:41` + branding + flatpak remote
-2. `bootc-image-builder` → ISO (see `os/base-image/build.sh`)
-3. QEMU boot test + Calamares install test (see `testing/TESTPLAN.md` T-001..T-005)
-4. Signed build + SBOM (`ci/build-iso.yml`)
-- Gate: ISO boots, installer completes, Flatpak `org.gnome.Calculator` launches, `bootc upgrade --check` works, rollback tested.
-- Risks: NVIDIA, Secure Boot MOK — defer per D11.
+Claude writes the code. Brandon owns the product: runs builds, tests on real machines, makes decisions, holds accounts and signing keys, reviews and commits.
 
-## M2 — Stack Store + Runtime Manager foundation (Weeks 5-7)
-Deliverable: `resolver.py` + `app-schema.json` + CLI `stack-store install <id>` works for Flatpak.
-Tasks: JSON schema validator, resolver unit tests (pytest 20+ cases), Flatpak backend, .desktop integration, permission display (FR-100..104).
-Gate: `pytest` green, install/uninstall hello app without manual runtime choice.
+| Stage | Deliverable | Gate | Estimate |
+|---|---|---|---|
+| **0. Foundation (we are here)** | Working build machine, honest build scripts, consistent docs | `preflight.py` and `pytest` pass; a failed build shows as failed | 2-3 days |
+| **1. Bootable OS** (M1) | Fedora 45 + Plasma ISO with Flathub | ISO installs in a VM, reaches the desktop, runs GNOME Calculator from Flathub | 2-3 weeks |
+| **2. Stack Store** (M2) | Validator, Flatpak backend, install/remove commands, Store app | 20 Linux apps install and remove cleanly, permissions shown | 3-4 weeks |
+| **3. Alpha** | Store in the ISO, branding, first-run setup, updates, rollback | A deliberately broken update rolls back by itself | 2-3 weeks |
+| **4. Windows and games** (M3) | Wine and Proton backends, compatibility list | 10 apps and 5 games tested and labelled | 4-5 weeks |
+| **5. Web and Android** (M4) | Web app installer, Waydroid backend marked Experimental | 5 web apps and 3 Android apps tested | 3-4 weeks |
+| **6. Security and hardware** | Signed images, SBOM, Secure Boot, hardware matrix | Works on 3 different PCs | 3-4 weeks |
+| **7. Beta to 1.0** (M5) | Outside testers, bug fixes, user guide, website | 10+ testers, no serious open bugs, outside security review | 8-10 weeks |
 
-## M3 — Windows/Gaming (MVP-2, Weeks 8-11)
-Wine prefixes per-app, Steam Flatpak, Proton-GE pin, compat DB `compatibility.csv`, diagnostics bundle.
-Gate: 1x Steam demo game + 1x Wine app (Notepad++ portable) launch with logs.
+Total: roughly 6-8 months. Alpha after about 2 months.
 
-## M4 — Android/Web + Hardening (MVP-3, Weeks 12-15)
-Waydroid init, PWA installer, permission UX, greenboot auto-rollback fault injection, hardware matrix 3 machines.
-Gate: Waydroid hello, PWA install, rollback demo video/log.
+## Stage 0 checklist
+- [x] SRS v0.1 read and validated
+- [x] Build machine: Ubuntu 26.04 LTS, Podman 5.7, KVM working, 143 GB free
+- [x] Base moved from Fedora 42 (end of life) to Fedora 45
+- [x] Build scripts fail when something goes wrong
+- [ ] Remove unused `ci/build-iso.yml`
+- [ ] Review and commit the Stage 0 changes
+- [ ] First real build of the ISO
 
-## M5 — Alpha → Beta → RC → Stable (per SRS §5 Phase 8)
-Freeze, full TESTPLAN, UAT with non-Linux users (NFR-001), release notes, SBOM publish.
+## Stage 3 must also handle
+- Publishing the image to a registry. Until then installed systems point at a local image name and `bootc upgrade` cannot work.
+- Our own greenboot health checks for a desktop.
+- Replacing the deprecated ISO builder (ADR-007).
 
-## Effort honesty
-MVP-1 minimal: 2-3 engineers, 4 weeks + hardware. Full vision (all MVPs): 6-10 engineers, 4-6 months. Solo on Windows without Linux VM: 0% ISO progress — fix builder first.
+## If time runs short, cut in this order
+1. Android (Waydroid)
+2. NVIDIA support
+3. Games
+
+After Stage 3 there is a real choice: polish the alpha and release a Linux-apps-only 1.0.
+
+## After 1.0
+Plan a few hours every week for security updates. Fedora supports each release for about 13 months, so the base must move forward about once a year.

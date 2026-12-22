@@ -5,7 +5,7 @@
   "type": "object",
   "required": ["id", "name", "type", "runtime", "architecture", "compatibility", "sources", "version", "permissions"],
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z0-9]+(\\.[a-z0-9-_]+)+$" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_][A-Za-z0-9_-]*)+(?!\\n)$" },
     "name": { "type": "string", "minLength": 1 },
     "type": { "enum": ["linux-app", "windows-app", "windows-game", "android-app", "web-app"] },
     "runtime": { "enum": ["flatpak", "wine", "proton", "waydroid", "browser"] },
@@ -23,10 +23,12 @@
       }
     },
     "version": { "type": "string" },
-    "permissions": { "type": "array", "items": { "type": "string" } }
+    "permissions": { "type": "array", "items": { "type": "string" } },
+    "needsArmTranslation": { "type": "boolean" }
   },
   "allOf": [
     { "if": { "properties": { "type": { "const": "linux-app" } } }, "then": { "properties": { "runtime": { "const": "flatpak" } } } },
+    { "if": { "properties": { "type": { "const": "windows-app" } } }, "then": { "properties": { "runtime": { "enum": ["wine", "proton"] } } } },
     { "if": { "properties": { "type": { "const": "windows-game" } } }, "then": { "properties": { "runtime": { "const": "proton" } } } },
     { "if": { "properties": { "type": { "const": "android-app" } } }, "then": { "properties": { "runtime": { "const": "waydroid" } } } },
     { "if": { "properties": { "type": { "const": "web-app" } } }, "then": { "properties": { "runtime": { "const": "browser" } } } }
