@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Stack Forge OS" }],
+        "Description": "Navy and forge orange desktop for Stack Forge OS",
+        "Id": "org.stackforge.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "Stack Forge OS",
+        "Website": "https://github.com/suipebrandon/stack-forge-os"
+    }
+}

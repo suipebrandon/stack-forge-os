@@ -30,6 +30,13 @@ RUN systemctl enable NetworkManager.service bluetooth.service greenboot-healthch
     && systemctl enable --force plasmalogin.service \
     && systemctl set-default graphical.target
 
+# Stack Forge OS look: startup animation, login screen, desktop theme, name.
+# Kept after the big package step so that design changes rebuild quickly.
+RUN dnf install -y plymouth plymouth-plugin-script plymouth-plugin-label && dnf clean all
+COPY branding.sh /tmp/stackforge/branding.sh
+COPY files /tmp/stackforge/files
+RUN bash /tmp/stackforge/branding.sh
+
 LABEL org.stackforge.os="stack-forge-os" \
       org.stackforge.version="mvp1" \
       org.opencontainers.image.title="Stack Forge OS MVP-1"

@@ -14,3 +14,9 @@
 - 2026-12-21: Keep bootc-image-builder for the first ISO although it is deprecated; migrate by Stage 3 (ADR-007).
 - 2026-12-21: SBOM and signing moved from the build script to Stage 6. The old commands hid their own failures.
 - 2026-12-21: CI and local builds use the same `build.sh`. `ci/build-iso.yml` is unused and to be removed.
+- 2026-12-25: Stage 1 passed in a VM. Branding moved ahead of the Store. Requested by Brandon.
+- 2026-12-25: Startup animation uses Plymouth, inside the initramfs. The GRUB menu itself cannot show animations; it shows the Stack Forge OS name.
+- 2026-12-25: `ID=fedora` and `VERSION_ID=45` stay in os-release so that the ISO builder and update tools recognise the base. Only the visible name changes.
+- 2026-12-25: Login clock is off so it does not cover the logo. Plasma Login Manager blurs the background while the password field is shown; this cannot be configured.
+- 2026-12-25: Brand orange is #FB5A0B, taken from the logo. Artwork leaves out the tagline until its wording (Solution or Solutions) is settled.
+- 2026-12-25: Branded image starts in the VM. The menu button of the older account still showed the Fedora logo, so the logo files themselves are now replaced in every icon theme.

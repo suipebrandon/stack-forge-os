@@ -1,0 +1,136 @@
+# Stack Forge OS startup animation. Runs at 50 frames a second.
+# The three bars drop onto the anvil, the name slides in, then an orange
+# light moves along a line until the login screen is ready.
+
+Window.SetBackgroundTopColor(0.043, 0.075, 0.133);
+Window.SetBackgroundBottomColor(0.027, 0.047, 0.090);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+s = W / 1920;
+if (H / 1080 < s) s = H / 1080;
+if (s < 0.4) s = 0.4;
+u = 760 / 1648 * s;              # logo units to pixels
+
+left = W / 2 - 380 * s;
+top = H / 2 - 150 * s;
+
+fun load(name) {
+    local.image = Image(name);
+    return image.Scale(Math.Int(image.GetWidth() * s), Math.Int(image.GetHeight() * s));
+}
+fun clamp(value) {
+    if (value < 0) return 0;
+    if (value > 1) return 1;
+    return value;
+}
+
+anvil = Sprite(load("anvil.png"));
+anvil.SetX(left);
+anvil.SetY(top + 270 * u);
+anvil.SetZ(10);
+
+# Index 0 lands first: it is the lowest bar.
+bars[0].sprite = Sprite(load("bar3.png"));
+bars[0].y = top + 166 * u;
+bars[1].sprite = Sprite(load("bar2.png"));
+bars[1].y = top + 82 * u;
+bars[2].sprite = Sprite(load("bar1.png"));
+bars[2].y = top - 2 * u;
+spark_image = load("spark.png");
+for (i = 0; i < 3; i++) {
+    bars[i].sprite.SetX(left);
+    bars[i].sprite.SetZ(11 + i);
+    bars[i].sprite.SetOpacity(0);
+    bars[i].start = 24 + i * 17;
+    bars[i].spark = Sprite(spark_image);
+    bars[i].spark.SetX(left + 215 * u - spark_image.GetWidth() / 2);
+    bars[i].spark.SetY(bars[i].y + 62 * u - spark_image.GetHeight() / 2);
+    bars[i].spark.SetZ(20);
+    bars[i].spark.SetOpacity(0);
+}
+
+words = Sprite(load("words.png"));
+words_x = left + 484 * u;
+words.SetY(top + 40 * u);
+words.SetZ(10);
+words.SetOpacity(0);
+
+track = Sprite(load("track.png"));
+track_x = W / 2 - 160 * s;
+track_y = top + 330 * s;
+track.SetX(track_x);
+track.SetY(track_y);
+track.SetOpacity(0);
+glint = Sprite(load("glint.png"));
+glint.SetX(track_x);
+glint.SetY(track_y);
+glint.SetZ(5);
+glint.SetOpacity(0);
+
+fun draw(frame) {
+    anvil.SetOpacity(clamp(frame / 18));
+
+    for (i = 0; i < 3; i++) {
+        t = (frame - bars[i].start) / 13;
+        fall = clamp(t);
+        bars[i].sprite.SetOpacity(clamp(t * 3));
+        lift = 230 * s * (1 - fall * fall);
+        after = frame - bars[i].start - 13;
+        if (after > 0 && after < 9) lift = 7 * s * Math.Sin(after / 9 * 3.1416);
+        bars[i].sprite.SetY(bars[i].y - lift);
+        if (after >= 0) bars[i].spark.SetOpacity(clamp(1 - after / 16));
+    }
+
+    t = clamp((frame - 74) / 26);
+    ease = 1 - (1 - t) * (1 - t) * (1 - t);
+    words.SetX(words_x + 44 * s * (1 - ease));
+    words.SetOpacity(t);
+
+    t = clamp((frame - 104) / 16);
+    track.SetOpacity(t);
+    glint.SetOpacity(t);
+    if (frame > 104) glint.SetX(track_x + 230 * s * (0.5 - 0.5 * Math.Cos((frame - 104) / 28)));
+}
+
+# Shutting down: show the finished logo straight away.
+frame = 0;
+if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") frame = 104;
+draw(frame);
+
+fun refresh() {
+    global.frame = global.frame + 1;
+    draw(global.frame);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# Disk password (only on encrypted installations) and system messages.
+prompt_sprite = Sprite();
+bullet_sprite = Sprite();
+message_sprite = Sprite();
+
+fun show_password(prompt, bullets) {
+    global.prompt_sprite.SetImage(Image.Text(prompt, 0.93, 0.95, 0.98));
+    global.prompt_sprite.SetX(W / 2 - global.prompt_sprite.GetImage().GetWidth() / 2);
+    global.prompt_sprite.SetY(track_y + 50 * s);
+    dots = "";
+    for (i = 0; i < bullets; i++) dots = dots + "* ";
+    if (bullets == 0) dots = " ";
+    global.bullet_sprite.SetImage(Image.Text(dots, 0.98, 0.35, 0.04));
+    global.bullet_sprite.SetX(W / 2 - global.bullet_sprite.GetImage().GetWidth() / 2);
+    global.bullet_sprite.SetY(track_y + 90 * s);
+    global.prompt_sprite.SetOpacity(1);
+    global.bullet_sprite.SetOpacity(1);
+}
+fun show_normal() {
+    global.prompt_sprite.SetOpacity(0);
+    global.bullet_sprite.SetOpacity(0);
+}
+fun show_message(text) {
+    global.message_sprite.SetImage(Image.Text(text, 0.77, 0.82, 0.89));
+    global.message_sprite.SetX(W / 2 - global.message_sprite.GetImage().GetWidth() / 2);
+    global.message_sprite.SetY(H - 80 * s);
+}
+Plymouth.SetDisplayPasswordFunction(show_password);
+Plymouth.SetDisplayNormalFunction(show_normal);
+Plymouth.SetMessageFunction(show_message);

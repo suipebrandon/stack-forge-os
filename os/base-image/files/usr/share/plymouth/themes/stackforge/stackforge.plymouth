@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Stack Forge OS
+Description=Bars stack onto the anvil, then the name appears
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/stackforge
+ScriptFile=/usr/share/plymouth/themes/stackforge/stackforge.script

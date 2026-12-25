@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Stack Forge OS" }],
+        "Id": "StackForge",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Stack Forge OS"
+    }
+}

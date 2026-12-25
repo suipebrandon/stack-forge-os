@@ -55,6 +55,22 @@ qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 4 -m 6144 \
 
 This uses UEFI and a blank virtual disk, so your real disks are not involved. The installer must **ask** for a disk and a user. After installing, close the VM and run the same command without the `-cdrom` line.
 
+## 4. Update the VM without a new ISO
+
+For design and package changes there is no need to download an ISO again. On your computer:
+
+```bash
+bash os/base-image/share-with-vm.sh
+```
+
+Then follow the commands it prints, inside the VM. The old version stays available: choose the second entry in the start menu, or run `sudo bootc rollback`.
+
+An account created before the branding keeps its old panel. Choose System Settings > Colors & Themes > Global Theme > Stack Forge OS and tick the desktop layout option, or create a new user.
+
+## Changing the artwork
+
+Edit `os/branding/make_art.py`, then run it. It redraws the wallpaper, startup pictures and icons in `os/base-image/files/`.
+
 ## Safety
 
 - The ISO type we use installs unattended by default and erases the first disk it finds. `config.toml` makes it interactive. Do not remove that kickstart.
