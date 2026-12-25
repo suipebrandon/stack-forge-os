@@ -34,7 +34,8 @@ sudo rm -rf "${OUT:?}/bootiso"
 rm -f "${OUT:?}/${ISO_NAME:?}" "${OUT:?}/SHA256SUMS"
 
 echo "[1/3] Building the OS image..."
-sudo podman build --network=host --pull=newer -t "$IMAGE" -f Containerfile .
+sudo podman build --network=host --pull=newer \
+  --build-context project=../.. -t "$IMAGE" -f Containerfile .
 
 echo "[2/3] Building the installer ISO (this can take a while)..."
 sudo podman run --rm --privileged --network=host --pull=newer \

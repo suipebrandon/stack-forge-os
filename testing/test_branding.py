@@ -67,3 +67,16 @@ def test_fedora_logo_is_replaced_everywhere():
     script = read(BASE / "branding.sh")
     for name in ("start-here*", "fedora-logo*", "distributor-logo*"):
         assert name in script
+
+
+def test_store_is_part_of_the_image():
+    container, entry = read(BASE / "Containerfile"), read(SHARE / "applications/org.stackforge.Store.desktop")
+    for part in ("stack-store /usr/lib/stackforge/stack-store", "runtime-manager /usr/lib/stackforge/runtime-manager"):
+        assert f"COPY --from=project {part}" in container
+    for script in ("build.sh", "share-with-vm.sh"):
+        assert "--build-context project=../.." in read(BASE / script)
+    command = re.search(r"^Exec=(\S+)$", entry, re.M).group(1)
+    assert f"/usr/bin/{command} " in container
+    icon = re.search(r"^Icon=(\S+)$", entry, re.M).group(1)
+    assert (SHARE / "icons/hicolor/scalable/apps" / f"{icon}.svg").exists()
+    assert "org.stackforge.Store.desktop" in read(THEME / "contents/layouts/org.kde.plasma.desktop-layout.js")

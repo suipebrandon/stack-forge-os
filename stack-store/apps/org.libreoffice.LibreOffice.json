@@ -1,0 +1,18 @@
+{
+  "id": "org.libreoffice.LibreOffice",
+  "name": "LibreOffice",
+  "summary": "Documents, sheets and slides",
+  "category": "Office",
+  "developer": "The Document Foundation",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.libreoffice.LibreOffice"
+  },
+  "version": "latest"
+}

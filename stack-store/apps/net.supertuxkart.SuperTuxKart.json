@@ -1,0 +1,18 @@
+{
+  "id": "net.supertuxkart.SuperTuxKart",
+  "name": "SuperTuxKart",
+  "summary": "Kart racing, alone or with friends",
+  "category": "Games",
+  "developer": "SuperTuxKart",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "net.supertuxkart.SuperTuxKart"
+  },
+  "version": "latest"
+}

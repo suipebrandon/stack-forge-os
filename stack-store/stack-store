@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    import jsonschema  # noqa: F401
+except ImportError:
+    sys.exit("stack-store needs python3-jsonschema. On Ubuntu run: sudo apt install python3-jsonschema")
+
+from stackstore.cli import main
+
+sys.exit(main())

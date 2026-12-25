@@ -1,0 +1,18 @@
+{
+  "id": "com.valvesoftware.Steam",
+  "name": "Steam",
+  "summary": "Your Steam library",
+  "category": "Games",
+  "developer": "Valve",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.valvesoftware.Steam"
+  },
+  "version": "latest"
+}

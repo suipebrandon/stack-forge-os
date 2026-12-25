@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    import jsonschema  # noqa: F401
+    import PyQt6.QtQuick  # noqa: F401
+except ImportError as error:
+    sys.exit(f"The Stack Store window needs more packages ({error.name}). See stack-store/README.md")
+
+from stackstore.window import main
+
+sys.exit(main())

@@ -1,0 +1,18 @@
+{
+  "id": "org.localsend.localsend_app",
+  "name": "LocalSend",
+  "summary": "Send files to nearby devices",
+  "category": "Internet",
+  "developer": "LocalSend",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.localsend.localsend_app"
+  },
+  "version": "latest"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "io.github.endless_sky.endless_sky",
+  "name": "Endless Sky",
+  "summary": "Trade, fight and explore space",
+  "category": "Games",
+  "developer": "Endless Sky",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "io.github.endless_sky.endless_sky"
+  },
+  "version": "latest"
+}

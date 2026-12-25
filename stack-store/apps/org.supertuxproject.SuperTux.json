@@ -1,0 +1,18 @@
+{
+  "id": "org.supertuxproject.SuperTux",
+  "name": "SuperTux",
+  "summary": "Jump and run with a penguin",
+  "category": "Games",
+  "developer": "SuperTux",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.supertuxproject.SuperTux"
+  },
+  "version": "latest"
+}

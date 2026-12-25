@@ -1,0 +1,18 @@
+{
+  "id": "com.bitwarden.desktop",
+  "name": "Bitwarden",
+  "summary": "Password manager",
+  "category": "Tools",
+  "developer": "Bitwarden",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.bitwarden.desktop"
+  },
+  "version": "latest"
+}

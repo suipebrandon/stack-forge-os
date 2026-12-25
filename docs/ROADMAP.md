@@ -11,8 +11,8 @@ Claude writes the code. Brandon owns the product: runs builds, tests on real mac
 |---|---|---|---|
 | **0. Foundation (done)** | Working build machine, honest build scripts, consistent docs | `preflight.py` and `pytest` pass; a failed build shows as failed | 2-3 days |
 | **1. Bootable OS** (M1) **(done 2026-12-25)** | Fedora 45 + Plasma ISO with Flathub | ISO installs in a VM, reaches the desktop, runs GNOME Calculator from Flathub | 2-3 weeks |
-| **1b. Branding (we are here)** | Startup animation, login screen, wallpaper, theme, system name | The VM starts with the Stack Forge OS animation, login screen and desktop | about 1 week |
-| **2. Stack Store** (M2) | Validator, Flatpak backend, install/remove commands, Store app | 20 Linux apps install and remove cleanly, permissions shown | 3-4 weeks |
+| **1b. Branding (done 2026-12-25)** | Startup animation, login screen, wallpaper, theme, system name | The VM starts with the Stack Forge OS animation, login screen and desktop | about 1 week |
+| **2. Stack Store (we are here)** (M2) | Validator, Flatpak backend, install/remove commands, Store app | 20 Linux apps install and remove cleanly, permissions shown | 3-4 weeks |
 | **3. Alpha** | Store in the ISO, first-run setup, updates, rollback | A deliberately broken update rolls back by itself | 2-3 weeks |
 | **4. Windows and games** (M3) | Wine and Proton backends, compatibility list | 10 apps and 5 games tested and labelled | 4-5 weeks |
 | **5. Web and Android** (M4) | Web app installer, Waydroid backend marked Experimental | 5 web apps and 3 Android apps tested | 3-4 weeks |
@@ -36,6 +36,17 @@ Total: roughly 6-8 months. Alpha after about 2 months.
 - [x] Flathub is configured; GNOME Calculator installs and opens
 - [ ] `sudo` in the installed system: password was refused, still to be checked
 - [ ] Not tested yet: real hardware, sound, Wi-Fi, suspend
+
+## Stage 2 checklist
+- [x] `stack-store` command: list, info, install, remove, open, check
+- [x] Permissions in plain words, read live from Flathub before installing
+- [x] First 20 app descriptions, plus 5 free games, Steam and Heroic
+- [ ] `stack-store check --online` passes on a real computer
+- [ ] All 27 apps tested by hand (T-014)
+- [x] Store window, from the approved design. Tested with Flatpak and a local test source, not yet with Flathub
+- [x] Store added to the OS image recipe
+- [ ] A real image build with the Store passes, and the Store opens in the VM (T-015)
+- [ ] Windows apps section: designed, hidden until Stage 4
 
 ## Stage 3 must also handle
 - Publishing the image to a registry. Until then installed systems point at a local image name and `bootc upgrade` cannot work.

@@ -1,0 +1,18 @@
+{
+  "id": "org.telegram.desktop",
+  "name": "Telegram",
+  "summary": "Messages and calls",
+  "category": "Internet",
+  "developer": "Telegram",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.telegram.desktop"
+  },
+  "version": "latest"
+}

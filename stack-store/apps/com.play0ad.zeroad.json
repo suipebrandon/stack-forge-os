@@ -1,0 +1,18 @@
+{
+  "id": "com.play0ad.zeroad",
+  "name": "0 A.D.",
+  "summary": "Build an ancient empire",
+  "category": "Games",
+  "developer": "Wildfire Games",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.play0ad.zeroad"
+  },
+  "version": "latest"
+}

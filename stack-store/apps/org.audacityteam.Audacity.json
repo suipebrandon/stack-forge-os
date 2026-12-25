@@ -1,0 +1,18 @@
+{
+  "id": "org.audacityteam.Audacity",
+  "name": "Audacity",
+  "summary": "Sound recording and editing",
+  "category": "Video and sound",
+  "developer": "Audacity",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.audacityteam.Audacity"
+  },
+  "version": "latest"
+}

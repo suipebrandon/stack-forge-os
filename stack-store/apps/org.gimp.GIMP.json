@@ -1,0 +1,18 @@
+{
+  "id": "org.gimp.GIMP",
+  "name": "GIMP",
+  "summary": "Photo editing",
+  "category": "Graphics",
+  "developer": "The GIMP team",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.gimp.GIMP"
+  },
+  "version": "latest"
+}

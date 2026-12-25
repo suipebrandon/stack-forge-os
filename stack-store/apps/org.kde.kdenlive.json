@@ -1,0 +1,18 @@
+{
+  "id": "org.kde.kdenlive",
+  "name": "Kdenlive",
+  "summary": "Video editing",
+  "category": "Video and sound",
+  "developer": "KDE",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.kde.kdenlive"
+  },
+  "version": "latest"
+}

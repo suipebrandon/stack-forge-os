@@ -1,0 +1,18 @@
+{
+  "id": "org.mozilla.thunderbird",
+  "name": "Thunderbird",
+  "summary": "Email and calendar",
+  "category": "Internet",
+  "developer": "MZLA Technologies",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.mozilla.thunderbird"
+  },
+  "version": "latest"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "org.blender.Blender",
+  "name": "Blender",
+  "summary": "3D modelling and animation",
+  "category": "Graphics",
+  "developer": "Blender Foundation",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.blender.Blender"
+  },
+  "version": "latest"
+}

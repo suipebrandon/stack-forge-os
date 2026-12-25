@@ -1,0 +1,18 @@
+{
+  "id": "com.spotify.Client",
+  "name": "Spotify",
+  "summary": "Music and podcasts",
+  "category": "Video and sound",
+  "developer": "Spotify",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.spotify.Client"
+  },
+  "version": "latest"
+}

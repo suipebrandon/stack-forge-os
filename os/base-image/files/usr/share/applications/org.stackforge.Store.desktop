@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Stack Store
+GenericName=App Store
+Comment=Find, install and remove apps
+Exec=stack-store-window
+Icon=org.stackforge.Store
+Terminal=false
+Categories=System;PackageManager;
+Keywords=apps;install;remove;update;software;games;
+StartupWMClass=org.stackforge.Store

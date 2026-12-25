@@ -1,0 +1,18 @@
+{
+  "id": "org.videolan.VLC",
+  "name": "VLC",
+  "summary": "Plays almost any video or music",
+  "category": "Video and sound",
+  "developer": "VideoLAN",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.videolan.VLC"
+  },
+  "version": "latest"
+}

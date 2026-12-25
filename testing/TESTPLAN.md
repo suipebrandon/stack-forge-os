@@ -12,7 +12,10 @@
 ## M2 gates
 - T-010 `python3 -m pytest testing` 100% pass
 - T-011 schema validator rejects bad metadata (unknown architecture or runtime, wrong type/runtime pair): `testing/test_schema.py`
-- T-012 install/uninstall Flatpak via resolver CLI, .desktop appears, permissions shown
+- T-012 `stack-store` installs, opens and removes an app; it appears in the app menu; permissions are shown first
+- T-013 `stack-store check --online` finds every app on Flathub
+- T-014 all apps in `stack-store/apps` install, open and are removed; change `compatibility` to `verified` only after this
+- T-015 the Store window opens from the panel in the VM; install, stop an install, open, update and remove one app; turn the network off and check that it explains the problem
 
 ## Hardware matrix (SRS §21, §30) — fill before Beta
 | Machine | CPU/GPU | RAM | Result M1 | Notes |

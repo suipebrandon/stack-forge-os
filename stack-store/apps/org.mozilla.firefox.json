@@ -1,0 +1,18 @@
+{
+  "id": "org.mozilla.firefox",
+  "name": "Firefox",
+  "summary": "Web browser",
+  "category": "Internet",
+  "developer": "Mozilla",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.mozilla.firefox"
+  },
+  "version": "latest"
+}

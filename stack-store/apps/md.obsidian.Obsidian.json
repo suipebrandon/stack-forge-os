@@ -1,0 +1,18 @@
+{
+  "id": "md.obsidian.Obsidian",
+  "name": "Obsidian",
+  "summary": "Notes that link together",
+  "category": "Office",
+  "developer": "Obsidian",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "md.obsidian.Obsidian"
+  },
+  "version": "latest"
+}

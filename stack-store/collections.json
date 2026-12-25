@@ -1,0 +1,38 @@
+{
+  "studio": [
+    "org.kde.krita",
+    "org.blender.Blender",
+    "org.kde.kdenlive"
+  ],
+  "start": [
+    "org.mozilla.firefox",
+    "org.mozilla.thunderbird",
+    "org.libreoffice.LibreOffice",
+    "org.telegram.desktop",
+    "org.videolan.VLC"
+  ],
+  "first": [
+    "org.mozilla.firefox",
+    "org.libreoffice.LibreOffice",
+    "org.gimp.GIMP",
+    "org.telegram.desktop"
+  ],
+  "media": [
+    "org.videolan.VLC",
+    "com.spotify.Client",
+    "com.obsproject.Studio",
+    "org.audacityteam.Audacity",
+    "org.kde.kdenlive",
+    "com.discordapp.Discord"
+  ],
+  "play": [
+    "net.supertuxkart.SuperTuxKart",
+    "com.play0ad.zeroad",
+    "org.openttd.OpenTTD",
+    "org.supertuxproject.SuperTux"
+  ],
+  "launchers": [
+    "com.valvesoftware.Steam",
+    "com.heroicgameslauncher.hgl"
+  ]
+}

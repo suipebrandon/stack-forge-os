@@ -37,6 +37,20 @@ COPY branding.sh /tmp/stackforge/branding.sh
 COPY files /tmp/stackforge/files
 RUN bash /tmp/stackforge/branding.sh
 
+# Stack Store, last because it changes most often. "project" is the project
+# folder, named by build.sh and share-with-vm.sh.
+RUN dnf install -y python3-jsonschema python3-pyqt6 && dnf clean all
+COPY --from=project stack-store /usr/lib/stackforge/stack-store
+COPY --from=project runtime-manager /usr/lib/stackforge/runtime-manager
+RUN find /usr/lib/stackforge -name __pycache__ -prune -exec rm -r {} + \
+    && chmod -R u=rwX,go=rX /usr/lib/stackforge \
+    && chmod 755 /usr/lib/stackforge/stack-store/stack-store /usr/lib/stackforge/stack-store/stack-store-window \
+    && python3 -m compileall -q /usr/lib/stackforge \
+    && ln -s ../lib/stackforge/stack-store/stack-store /usr/bin/stack-store \
+    && ln -s ../lib/stackforge/stack-store/stack-store-window /usr/bin/stack-store-window \
+    && stack-store check \
+    && HOME=/tmp QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software stack-store-window --check
+
 LABEL org.stackforge.os="stack-forge-os" \
       org.stackforge.version="mvp1" \
       org.opencontainers.image.title="Stack Forge OS MVP-1"

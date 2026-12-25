@@ -1,0 +1,18 @@
+{
+  "id": "org.openttd.OpenTTD",
+  "name": "OpenTTD",
+  "summary": "Run a transport company",
+  "category": "Games",
+  "developer": "OpenTTD",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.openttd.OpenTTD"
+  },
+  "version": "latest"
+}

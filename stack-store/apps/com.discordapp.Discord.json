@@ -1,0 +1,18 @@
+{
+  "id": "com.discordapp.Discord",
+  "name": "Discord",
+  "summary": "Voice, video and text chat",
+  "category": "Internet",
+  "developer": "Discord",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.discordapp.Discord"
+  },
+  "version": "latest"
+}

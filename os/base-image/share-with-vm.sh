@@ -18,7 +18,8 @@ command -v python3 >/dev/null || fail "python3 is not installed"
 
 mkdir -p "$SHARE"
 echo "[1/2] Building the OS image..."
-sudo podman build --network=host --pull=missing -t "$IMAGE" -f Containerfile .
+sudo podman build --network=host --pull=missing \
+  --build-context project=../.. -t "$IMAGE" -f Containerfile .
 
 echo "[2/2] Saving it (several GB, no download)..."
 sudo rm -f "${SHARE:?}/${FILE:?}"

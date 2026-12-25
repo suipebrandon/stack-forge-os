@@ -3,7 +3,7 @@
   "title": "Stack Store Application Metadata",
   "description": "Validates SRS FR-100..104 + example p.6. Resolver input.",
   "type": "object",
-  "required": ["id", "name", "type", "runtime", "architecture", "compatibility", "sources", "version", "permissions"],
+  "required": ["id", "name", "type", "runtime", "architecture", "compatibility", "sources", "version"],
   "properties": {
     "id": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_][A-Za-z0-9_-]*)+(?!\\n)$" },
     "name": { "type": "string", "minLength": 1 },
@@ -16,18 +16,22 @@
       "required": ["origin"],
       "properties": {
         "origin": { "type": "string" },
-        "flatpakRef": { "type": "string" },
+        "flatpakRef": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_][A-Za-z0-9_-]*)+(?!\\n)$" },
         "exeUrl": { "type": "string" },
         "apkUrl": { "type": "string" },
         "pwaUrl": { "type": "string" }
       }
     },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "category": { "type": "string", "minLength": 1 },
+    "developer": { "type": "string", "minLength": 1 },
     "version": { "type": "string" },
     "permissions": { "type": "array", "items": { "type": "string" } },
     "needsArmTranslation": { "type": "boolean" }
   },
   "allOf": [
     { "if": { "properties": { "type": { "const": "linux-app" } } }, "then": { "properties": { "runtime": { "const": "flatpak" } } } },
+    { "if": { "properties": { "runtime": { "const": "flatpak" } } }, "then": { "properties": { "sources": { "required": ["flatpakRef"] } } }, "else": { "required": ["permissions"] } },
     { "if": { "properties": { "type": { "const": "windows-app" } } }, "then": { "properties": { "runtime": { "enum": ["wine", "proton"] } } } },
     { "if": { "properties": { "type": { "const": "windows-game" } } }, "then": { "properties": { "runtime": { "const": "proton" } } } },
     { "if": { "properties": { "type": { "const": "android-app" } } }, "then": { "properties": { "runtime": { "const": "waydroid" } } } },

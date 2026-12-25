@@ -1,0 +1,18 @@
+{
+  "id": "org.gnome.Calculator",
+  "name": "Calculator",
+  "summary": "Everyday and scientific maths",
+  "category": "Tools",
+  "developer": "GNOME",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "org.gnome.Calculator"
+  },
+  "version": "latest"
+}

@@ -20,3 +20,12 @@
 - 2026-12-25: Login clock is off so it does not cover the logo. Plasma Login Manager blurs the background while the password field is shown; this cannot be configured.
 - 2026-12-25: Brand orange is #FB5A0B, taken from the logo. Artwork leaves out the tagline until its wording (Solution or Solutions) is settled.
 - 2026-12-25: Branded image starts in the VM. The menu button of the older account still showed the Fedora logo, so the logo files themselves are now replaced in every icon theme.
+- 2026-12-25: Permissions of Flatpak apps are read live from Flathub, not written in our files, so they cannot go out of date. `permissions` stays required for every other runtime. If they cannot be read, the app is not installed.
+- 2026-12-25: All 20 first apps are labelled "Should work". "Works, tested" is only for apps we have installed, opened and removed ourselves.
+- 2026-12-25: The Store installs apps for all users of the computer (`flatpak --system`), like the rest of the OS.
+- 2026-12-25: Store design approved by Brandon. The real window follows it, with KDE's normal title bar instead of drawn window buttons, so moving, resizing and tiling behave like every other app.
+- 2026-12-25: The Store window uses Python and Qt Quick (SAS) through PyQt6, not PySide6: Fedora's PySide6 package pulls in the whole Qt web engine. PyQt6 is under the GPLv3, so the Store window is distributed under GPLv3 terms together with it. Our own code stays Apache-2.0. Revisit if the project ever needs a closed-source Store.
+- 2026-12-25: "Limited internet" is on by default: updates and app pictures are fetched only when asked. App icons are fetched once a month.
+- 2026-12-25: The Microsoft Windows logo is not used anywhere. App logos come from each app's own Flathub listing at run time and are not stored in this project.
+- 2026-12-25: The Store contacts only flathub.org and dl.flathub.org, over HTTPS, and shows their text without formatting.
+- 2026-12-25: The Windows apps section is hidden until Windows apps can really be installed (Stage 4).

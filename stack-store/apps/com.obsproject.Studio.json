@@ -1,0 +1,18 @@
+{
+  "id": "com.obsproject.Studio",
+  "name": "OBS Studio",
+  "summary": "Screen recording and streaming",
+  "category": "Video and sound",
+  "developer": "OBS Project",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.obsproject.Studio"
+  },
+  "version": "latest"
+}

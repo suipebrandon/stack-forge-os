@@ -1,0 +1,18 @@
+{
+  "id": "com.heroicgameslauncher.hgl",
+  "name": "Heroic",
+  "summary": "Your Epic and GOG libraries",
+  "category": "Games",
+  "developer": "Heroic Games Launcher",
+  "type": "linux-app",
+  "runtime": "flatpak",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "supported",
+  "sources": {
+    "origin": "flathub",
+    "flatpakRef": "com.heroicgameslauncher.hgl"
+  },
+  "version": "latest"
+}
