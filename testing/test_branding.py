@@ -69,6 +69,11 @@ def test_fedora_logo_is_replaced_everywhere():
         assert name in script
 
 
+def test_every_vm_update_gets_a_new_name():
+    script = read(BASE / "vm-update.sh")
+    assert re.search(r'^FILE="/var/tmp/stackforge-\$\(date [^)]+\)\.tar"$', script, re.M)
+
+
 def test_store_is_part_of_the_image():
     container, entry = read(BASE / "Containerfile"), read(SHARE / "applications/org.stackforge.Store.desktop")
     for part in ("stack-store /usr/lib/stackforge/stack-store", "runtime-manager /usr/lib/stackforge/runtime-manager"):

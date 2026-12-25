@@ -1,0 +1,32 @@
+[
+  {
+    "windows": "Microsoft Office",
+    "app": "org.libreoffice.LibreOffice",
+    "why": "Opens Word, Excel and PowerPoint files. Complex ones may look different."
+  },
+  {
+    "windows": "Photoshop",
+    "app": "org.gimp.GIMP",
+    "why": "Edit photos"
+  },
+  {
+    "windows": "Illustrator",
+    "app": "org.inkscape.Inkscape",
+    "why": "Draw logos and shapes"
+  },
+  {
+    "windows": "Premiere Pro",
+    "app": "org.kde.kdenlive",
+    "why": "Edit video"
+  },
+  {
+    "windows": "Outlook",
+    "app": "org.mozilla.thunderbird",
+    "why": "Email and calendar"
+  },
+  {
+    "windows": "Acrobat Reader",
+    "app": "org.kde.okular",
+    "why": "Read PDF files"
+  }
+]

@@ -203,8 +203,14 @@ def test_check_online_reports_missing_apps(capsys):
 def test_collections_name_real_apps():
     known = {app["id"] for app in catalog.check()[0]}
     shown = json.loads((catalog.ROOT / "collections.json").read_text())
-    assert set(shown) == {"studio", "start", "first", "media", "play", "launchers"}
+    assert set(shown) == {"studio", "start", "first", "media", "play", "launchers", "familiar"}
     assert all(ids and set(ids) <= known for ids in shown.values())
+
+
+def test_windows_alternatives_name_real_apps():
+    known = {app["id"] for app in catalog.check()[0]}
+    swaps = json.loads((catalog.ROOT / "alternatives.json").read_text())
+    assert swaps and all(set(swap) == {"windows", "app", "why"} and swap["app"] in known for swap in swaps)
 
 
 @pytest.mark.parametrize("line, done", [("Installing 2/4\u2026  50%  1.2 MB/s", 38), ("Installing\u2026   0%  0 bytes/s", 0),

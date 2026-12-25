@@ -47,6 +47,8 @@ class Bridge(QObject):
         self.apps = {app["id"]: self._describe(app) for app in self.store.apps if app["runtime"] == "flatpak"}
         shown = json.loads((catalog.ROOT / "collections.json").read_text(encoding="utf-8"))
         self._collections = {name: [i for i in ids if i in self.apps] for name, ids in shown.items()}
+        swaps = json.loads((catalog.ROOT / "alternatives.json").read_text(encoding="utf-8"))
+        self._alternatives = [swap for swap in swaps if swap["app"] in self.apps]
         self._installed, self._updates, self._details, self._about = [], {}, {}, {}
         self._icons, self._queue, self._job = {}, [], {}
         self._checked = self._checking = self._ready = False
@@ -113,6 +115,11 @@ class Bridge(QObject):
     @pyqtProperty("QVariantMap", constant=True)
     def collections(self):
         return self._collections
+
+    @pyqtProperty("QVariantList", constant=True)
+    def alternatives(self):
+        """Linux apps that replace a Windows app: {windows, app, why}."""
+        return self._alternatives
 
     @pyqtProperty(bool, notify=installedChanged)
     def ready(self):

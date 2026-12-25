@@ -47,7 +47,8 @@ Use `"compatibility": "supported"` until someone has installed, opened and remov
 
 - `apps/`: one description per app
 - `app-schema.json`: the rules every description must follow
-- `collections.json`: which apps appear in the groups on Explore and Games
+- `collections.json`: which apps appear in the groups on Explore, Games and Windows apps
+- `alternatives.json`: Linux apps that replace a Windows app
 - `stackstore/cli.py`: the commands
 - `stackstore/window.py`: gives the window its data and runs installs in the background
 - `stackstore/online.py`: icons, descriptions and pictures from Flathub

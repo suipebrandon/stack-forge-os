@@ -13,7 +13,7 @@ ApplicationWindow {
     width: 1280
     height: 860
     minimumWidth: 820
-    minimumHeight: 560
+    minimumHeight: 640
     visible: true
     title: "Stack Store"
     color: Theme.page
@@ -37,6 +37,7 @@ ApplicationWindow {
         let file = "Listing.qml"
         if (place.page === "explore") file = "Explore.qml"
         else if (place.page === "games") file = "Games.qml"
+        else if (place.page === "windows") file = "WindowsApps.qml"
         else if (place.page === "yours") file = "YourApps.qml"
         else if (place.page === "app") { file = "AppPage.qml"; values.appId = place.title }
         else {
@@ -121,6 +122,12 @@ ApplicationWindow {
                                                        : root.here.page === "category" && root.here.title === modelData
                         onClicked: modelData === "Games" ? root.go("games") : root.go("category", modelData)
                     }
+                }
+                SideItem {
+                    text: "Windows apps"
+                    glyph: "windows"
+                    checked: root.here.page === "windows"
+                    onClicked: root.go("windows")
                 }
                 Item { Layout.fillHeight: true }
                 SideItem {

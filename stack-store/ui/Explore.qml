@@ -103,4 +103,6 @@ Page {
         }
         AppGrid { small: true; ids: root.sets.media; ui: root.ui }
     }
+
+    WindowsPanel { ui: root.ui }
 }

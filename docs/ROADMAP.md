@@ -34,7 +34,7 @@ Total: roughly 6-8 months. Alpha after about 2 months.
 - [x] The installer waits for the user to choose a disk
 - [x] Installs and starts without the ISO, reaches the Plasma desktop
 - [x] Flathub is configured; GNOME Calculator installs and opens
-- [ ] `sudo` in the installed system: password was refused, still to be checked
+- [x] `sudo` works in the installed system
 - [ ] Not tested yet: real hardware, sound, Wi-Fi, suspend
 
 ## Stage 2 checklist
@@ -45,8 +45,10 @@ Total: roughly 6-8 months. Alpha after about 2 months.
 - [ ] All 27 apps tested by hand (T-014)
 - [x] Store window, from the approved design. Tested with Flatpak and a local test source, not yet with Flathub
 - [x] Store added to the OS image recipe
-- [ ] A real image build with the Store passes, and the Store opens in the VM (T-015)
-- [ ] Windows apps section: designed, hidden until Stage 4
+- [x] A real image build with the Store passes (GitHub Actions, 2026-12-25)
+- [x] The Store opens in the VM and shows Calculator, installed earlier, as "Open" (2026-12-25)
+- [ ] The rest of T-015: install, stop, update and remove an app in the VM, and the offline message
+- [x] Windows page: Linux apps that replace Windows apps. Running .exe files comes in Stage 4
 
 ## Stage 3 must also handle
 - Publishing the image to a registry. Until then installed systems point at a local image name and `bootc upgrade` cannot work.

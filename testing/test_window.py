@@ -167,7 +167,7 @@ def test_every_screen_loads_without_errors(app, bridge):
         bridge.start()
         until(app, lambda: bridge.ready)
         from PyQt6.QtQml import QQmlExpression
-        for call in ("go('games')", "go('category', 'Graphics')", "find('gimp')", "go('yours')", f"showApp('{GIMP}')",
+        for call in ("go('games')", "go('category', 'Graphics')", "find('gimp')", "go('windows')", "go('yours')", f"showApp('{GIMP}')",
                      "askInstall('org.kde.krita')", f"askRemove('{GIMP}')", "askUpdateAll()", "goBack()", "go('explore')"):
             expression = QQmlExpression(engine.rootContext(), root, call)
             expression.evaluate()

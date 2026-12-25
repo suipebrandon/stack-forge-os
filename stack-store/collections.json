@@ -34,5 +34,13 @@
   "launchers": [
     "com.valvesoftware.Steam",
     "com.heroicgameslauncher.hgl"
+  ],
+  "familiar": [
+    "org.mozilla.firefox",
+    "com.spotify.Client",
+    "com.discordapp.Discord",
+    "org.videolan.VLC",
+    "com.visualstudio.code",
+    "com.valvesoftware.Steam"
   ]
 }

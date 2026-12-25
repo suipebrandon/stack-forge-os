@@ -28,6 +28,7 @@ QtObject {
         "Games": "games", "Development": "development", "Tools": "tools"
     })
     readonly property var icons: ({
+        "windows": "M3 5h18v14H3zM3 9h18",
         "back": "M14 6l-6 6 6 6",
         "development": "M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12",
         "explore": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z",

@@ -11,6 +11,10 @@ Item {
     property string title
     property string note
     property real titleSize: 40
+    property real textWidth: 360
+    property bool middle: false // keep the middle of the picture, not its bottom
+    readonly property real content: column.implicitHeight
+    property list<Item> overlay // drawn over the picture
     default property alias extra: column.data
     implicitHeight: Math.max(320, column.implicitHeight + 68)
     Layout.fillWidth: true
@@ -24,9 +28,10 @@ Item {
         visible: source != ""
         fillMode: Image.PreserveAspectCrop
         horizontalAlignment: Image.AlignRight
-        verticalAlignment: Image.AlignBottom
+        verticalAlignment: root.middle ? Image.AlignVCenter : Image.AlignBottom
         sourceSize: Qt.size(1352, 640)
     }
+    Item { anchors.fill: parent; children: root.overlay }
     // Rounds the picture by covering its corners with the page colour.
     Shape {
         id: corners
@@ -50,13 +55,14 @@ Item {
             spacing: 8
             Heading {
                 Layout.fillWidth: true
+                Layout.maximumWidth: root.textWidth === 360 ? -1 : root.textWidth
                 text: root.title
                 font.pixelSize: root.titleSize
                 color: root.ink
             }
             Words {
                 Layout.fillWidth: true
-                Layout.maximumWidth: 360
+                Layout.maximumWidth: root.textWidth
                 text: root.note
                 font.pixelSize: 17
                 color: root.ink

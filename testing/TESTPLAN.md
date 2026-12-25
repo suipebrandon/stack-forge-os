@@ -15,7 +15,7 @@
 - T-012 `stack-store` installs, opens and removes an app; it appears in the app menu; permissions are shown first
 - T-013 `stack-store check --online` finds every app on Flathub
 - T-014 all apps in `stack-store/apps` install, open and are removed; change `compatibility` to `verified` only after this
-- T-015 the Store window opens from the panel in the VM; install, stop an install, open, update and remove one app; turn the network off and check that it explains the problem
+- T-015 the Store window opens in the VM (from the panel for new accounts, from the menu for older ones); install, stop an install, open, update and remove one app; turn the network off and check that it explains the problem
 
 ## Hardware matrix (SRS §21, §30) — fill before Beta
 | Machine | CPU/GPU | RAM | Result M1 | Notes |
