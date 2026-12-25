@@ -29,3 +29,4 @@
 - 2026-12-25: The Microsoft Windows logo is not used anywhere. App logos come from each app's own Flathub listing at run time and are not stored in this project.
 - 2026-12-25: The Store contacts only flathub.org and dl.flathub.org, over HTTPS, and shows their text without formatting.
 - 2026-12-25: The Windows section is shown now, at Brandon's request, but offers only Linux apps that work today and says that .exe and .msi files cannot be opened yet. Real Windows apps come in Stage 4.
+- 2026-12-25: The lock screen uses the Stack Forge wallpaper, also for accounts made before the branding.

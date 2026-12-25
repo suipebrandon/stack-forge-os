@@ -1,0 +1,7 @@
+# Stack Forge OS lock screen, shown after sleep. People can still choose
+# another picture in System Settings.
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/StackForge

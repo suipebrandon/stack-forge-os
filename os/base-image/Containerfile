@@ -51,6 +51,19 @@ RUN find /usr/lib/stackforge -name __pycache__ -prune -exec rm -r {} + \
     && stack-store check \
     && HOME=/tmp QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software stack-store-window --check
 
+# Lock screen wallpaper. Accounts made before the branding remember Fedora's
+# theme, so that theme must name our wallpaper too. This is not in branding.sh
+# because a change there makes the package step above download everything again.
+COPY --chmod=644 kscreenlockerrc /etc/xdg/kscreenlockerrc
+RUN set -eu; export HOME=/tmp; \
+    for file in /usr/share/plasma/look-and-feel/org.fedoraproject.*/contents/defaults; do \
+      if [ -e "$file" ]; then \
+        kwriteconfig6 --file "$file" --group Wallpaper --key Image StackForge; \
+        grep -q '^Image=StackForge$' "$file"; \
+        echo "Wallpaper replaced in $file"; \
+      fi; \
+    done
+
 LABEL org.stackforge.os="stack-forge-os" \
       org.stackforge.version="mvp1" \
       org.opencontainers.image.title="Stack Forge OS MVP-1"

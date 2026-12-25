@@ -69,6 +69,16 @@ def test_fedora_logo_is_replaced_everywhere():
         assert name in script
 
 
+def test_lock_screen_uses_our_wallpaper():
+    settings = configparser.ConfigParser(strict=True, interpolation=None)
+    settings.optionxform = str
+    settings.read_string(read(BASE / "kscreenlockerrc"))
+    assert settings["Greeter"]["WallpaperPlugin"] == "org.kde.image"
+    picture = settings["Greeter][Wallpaper][org.kde.image][General"]["Image"]
+    assert (FILES / picture.removeprefix("file:///") / "metadata.json").exists()
+    assert "kscreenlockerrc /etc/xdg/kscreenlockerrc" in read(BASE / "Containerfile")
+
+
 def test_every_vm_update_gets_a_new_name():
     script = read(BASE / "vm-update.sh")
     assert re.search(r'^FILE="/var/tmp/stackforge-\$\(date [^)]+\)\.tar"$', script, re.M)
