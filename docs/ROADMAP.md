@@ -51,6 +51,13 @@ Total: roughly 6-8 months. Alpha after about 2 months.
 - [x] All of Flathub in the window: categories, search, games. Tested with a stand-in, not yet with the real Flathub (T-017)
 - [x] Windows page: Linux apps that replace Windows apps. Running .exe files comes in Stage 4
 
+## Stage 4, started early at Brandon's request
+- [x] Windows apps install, open, update and are removed from the Store window; the engine is never shown
+- [x] First Windows apps in the Store, and the user's own .exe and .msi files
+- [ ] T-018 in the VM
+- [ ] Search a large library of Windows apps (winget list)
+- [ ] Games library
+
 ## Stage 3 must also handle
 - Publishing the image to a registry. Until then installed systems point at a local image name and `bootc upgrade` cannot work.
 - Our own greenboot health checks for a desktop.

@@ -21,6 +21,7 @@ sys.path[:0] = [str(ROOT / "stack-store"), str(ROOT / "runtime-manager")]
 from flatpak.backend import Cancelled, Details, FlatpakError
 from flatpak.permissions import Permission
 from stackstore import catalog, cli, library, window
+from wine.backend import ENGINE, Windows
 from stackstore.online import Online, allowed, plain
 
 GIMP = "org.gimp.GIMP"
@@ -75,7 +76,8 @@ def bridge(app, tmp_path):
     def offline(url, body=None):
         raise OSError("no internet")
     flatpak = FakeFlatpak()
-    made = window.Bridge(cli.Store(flatpak, arch="x86_64"), Online(tmp_path / "cache", offline), tmp_path / "s.json")
+    made = window.Bridge(cli.Store(flatpak, arch="x86_64"), Online(tmp_path / "cache", offline), tmp_path / "s.json",
+                         windows=Windows(cli.Store(flatpak).apps, flatpak, tmp_path / "windows"))
     made.fake, made.said = flatpak, []
     made.message.connect(lambda text, problem: made.said.append((text, problem)))
     yield made
@@ -298,6 +300,85 @@ def test_entries_are_cleaned():
 
 def test_every_pick_belongs_to_a_shown_category():
     assert {app["category"] for app in catalog.check()[0]} <= set(library.CATEGORIES)
+
+
+# Windows apps
+
+class FakeWindows:
+    def __init__(self):
+        self.apps, self.calls = set(), []
+
+    def details(self, app_id):
+        return Details([Permission("Internet")], 5_000_000, 140_000_000)
+
+    def installed_apps(self):
+        return {app_id: ("Notepad++", "Editor") for app_id in self.apps}
+
+    def updates(self):
+        return {app_id: 0 for app_id in self.apps}
+
+    def icon(self, app_id):
+        return "/tmp/icon.png" if app_id in self.apps else None
+
+    def choose(self, path):
+        if not path.endswith(".exe"):
+            raise FlatpakError("This is not a Windows app.")
+        return {"id": "windows.file.my-app-12345678", "name": "My App"}
+
+    def install_with_progress(self, app_id, progress, started):
+        self.apps.add(app_id)
+
+    def update_with_progress(self, app_id, progress, started):
+        self.calls.append(app_id)
+
+    def remove_quietly(self, app_id):
+        self.apps.discard(app_id)
+
+
+NOTEPAD = "windows.notepad-plus-plus"
+
+
+def test_windows_apps_use_the_same_buttons(app, bridge):
+    bridge.windows = FakeWindows()
+    seen = []
+    bridge.iconReady.connect(lambda app_id, address: seen.append(app_id))
+    assert NOTEPAD in bridge.windowsApps and NOTEPAD not in bridge.picks("") and NOTEPAD in bridge.search("notepad")
+    assert bridge.app(NOTEPAD)["kind"] == "Windows" and bridge.app(NOTEPAD)["label"] == "Experimental"
+    ready(app, bridge, NOTEPAD)
+    bridge.install(NOTEPAD)
+    until(app, lambda: not bridge.job and seen)
+    assert bridge.installed == [NOTEPAD] and seen == [NOTEPAD] and bridge.fake.calls == []
+    bridge.checkUpdates()
+    until(app, lambda: bridge.checkedUpdates)
+    bridge.update("")
+    until(app, lambda: not bridge.job and not bridge.waiting)
+    assert bridge.windows.calls == [NOTEPAD] and bridge.fake.calls == [("update", None)]
+    bridge.remove(NOTEPAD)
+    until(app, lambda: not bridge.job)
+    assert bridge.installed == [] and bridge.said[-1] == ("Notepad++ is removed.", False)
+
+
+def test_opening_a_file_asks_first(app, bridge):
+    from PyQt6.QtCore import QUrl
+    bridge.windows = FakeWindows()
+    asked = []
+    bridge.fileReady.connect(asked.append)
+    bridge.openFile(QUrl.fromLocalFile("/tmp/photo.jpg"))
+    until(app, lambda: bridge.said)
+    assert "not a Windows app" in bridge.said[0][0] and not asked
+    bridge.openFile(QUrl.fromLocalFile("/tmp/my app.exe"))
+    until(app, lambda: asked)
+    assert bridge.app(asked[0])["name"] == "My App" and bridge.app(asked[0])["kind"] == "Windows"
+    assert not bridge.windows.apps  # nothing was installed
+
+
+def test_the_engine_is_never_shown(app, bridge):
+    bridge.fake.apps = {ENGINE, GIMP}
+    bridge.refresh()
+    until(app, lambda: bridge.ready)
+    assert bridge.installed == [GIMP] and bridge.app(ENGINE) == {}
+    shown = [path for path in (ROOT / "stack-store/ui").glob("*.qml") if "wine" in path.read_text().lower()]
+    assert shown == []
 
 
 # Flathub

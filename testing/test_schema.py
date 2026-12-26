@@ -24,6 +24,10 @@ TYPES = SCHEMA["properties"]["type"]["enum"]
 RUNTIMES = SCHEMA["properties"]["runtime"]["enum"]
 
 
+WINDOWS = {"id": "windows.calc", "sources": {"origin": "publisher", "exeUrl": "https://example.org/calc.exe",
+                                           "sha256": "0" * 64, "installer": "nsis"}}
+
+
 def is_valid(**changes):
     return Draft7Validator(SCHEMA).is_valid({**EXAMPLE, **changes})
 
@@ -51,13 +55,23 @@ def test_bad_app_ids_are_rejected(app_id):
 @pytest.mark.parametrize("app_type", TYPES)
 @pytest.mark.parametrize("runtime", RUNTIMES)
 def test_only_matching_type_and_runtime_pairs_are_accepted(app_type, runtime):
-    assert is_valid(type=app_type, runtime=runtime) == ((app_type, runtime) in VALID_PAIRS)
+    extra = WINDOWS if runtime == "wine" else {}
+    assert is_valid(type=app_type, runtime=runtime, **extra) == ((app_type, runtime) in VALID_PAIRS)
 
 
 @pytest.mark.parametrize("field", SCHEMA["required"])
 def test_required_fields(field):
     app = {key: value for key, value in EXAMPLE.items() if key != field}
     assert not Draft7Validator(SCHEMA).is_valid(app)
+
+
+@pytest.mark.parametrize("change", [
+    {"exeUrl": "http://example.org/calc.exe"}, {"sha256": "abc"}, {"sha256": None}, {"installer": "bat"},
+    {"program": "C:\\Windows\\..\\x.bat"}, {"program": "D:\\x.exe"}])
+def test_windows_apps_need_a_safe_address_and_fingerprint(change):
+    good = {"type": "windows-app", "runtime": "wine", **WINDOWS}
+    assert is_valid(**good) and not is_valid(**{**good, "id": "org.example.calc"})
+    assert not is_valid(**{**good, "sources": {**WINDOWS["sources"], **change}})
 
 
 def test_bad_values_are_rejected():

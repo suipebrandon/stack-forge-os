@@ -1,0 +1,26 @@
+{
+  "id": "windows.winmerge",
+  "name": "WinMerge",
+  "summary": "Compare files and folders",
+  "category": "Development",
+  "developer": "WinMerge",
+  "type": "windows-app",
+  "runtime": "wine",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "experimental",
+  "permissions": [
+    "internet",
+    "sound",
+    "windows-apps-folder"
+  ],
+  "sources": {
+    "origin": "publisher",
+    "exeUrl": "https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/WinMerge-2.16.60.2-x64-Setup.exe",
+    "sha256": "7b31e9fe35c8be9537237ba30a6b67941855ff0a47721432cc7dde1743f20b34",
+    "installer": "inno",
+    "program": "C:\\Program Files\\WinMerge\\WinMergeU.exe"
+  },
+  "version": "2.16.60.2"
+}

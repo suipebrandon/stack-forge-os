@@ -13,8 +13,10 @@ from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QFontDatabase, QGuiApplication, QIcon
 from PyQt6.QtQml import QQmlApplicationEngine
 
-from . import catalog, cli, library
+from . import catalog, cli, library  # cli also makes runtime-manager importable
 from .online import Online
+
+from wine.backend import ENGINE, PREFIX, Windows  # noqa: E402
 
 UI = catalog.ROOT / "ui"
 LEVELS = {"verified": 4, "supported": 3, "community-tested": 2, "experimental": 1, "unsupported": 0}
@@ -35,18 +37,21 @@ class Bridge(QObject):
     listsChanged = pyqtSignal()
     iconReady = pyqtSignal(str, str)  # app id, file address
     limitedChanged = pyqtSignal()
+    fileReady = pyqtSignal(str)  # app id of a file the user opened
     message = pyqtSignal(str, bool)  # text, is it a problem
     _done = pyqtSignal(object)  # carries work back to the window's own thread
 
-    def __init__(self, store=None, online=None, settings=None, books=None):
+    def __init__(self, store=None, online=None, settings=None, books=None, windows=None):
         super().__init__()
         self.store = store or cli.Store()
         self.flatpak = self.store.flatpak
+        self.windows = windows or Windows(self.store.apps, self.flatpak)
         self.online = online or Online()
         self.library = books or library.Library(self.online, self.store.arch)
         self.settings = pathlib.Path(settings or settings_file())
         # Our picks. Only apps this version can really install are shown.
-        self.apps = {app["id"]: self._describe(app) for app in self.store.apps if app["runtime"] == "flatpak"}
+        self.apps = {app["id"]: self._describe(app) for app in self.store.apps
+                     if app["runtime"] in ("flatpak", "wine")}
         self._picks = list(self.apps)
         # Flathub's apps join self.apps when a screen asks for them.
         self._lists, self._pages, self._addresses = {}, {}, {}
@@ -64,6 +69,10 @@ class Bridge(QObject):
         self._worker = ThreadPoolExecutor(1)  # Flatpak changes run one at a time
         self._done.connect(lambda call: call())
 
+    def _backend(self, app_id):
+        """Windows apps and Flatpak apps offer the same actions."""
+        return self.windows if app_id.startswith(PREFIX) else self.flatpak
+
     def _describe(self, app):
         label = self.store.label(app)
         return {"id": app["id"], "name": app["name"], "summary": app["summary"], "category": app["category"],
@@ -73,7 +82,7 @@ class Bridge(QObject):
     def _remember(self, apps):
         """Add apps from Flathub or this computer. Our own descriptions stay as they are."""
         for app in apps:
-            if app["id"] in self._picks:
+            if app["id"] in self._picks or app["id"] == ENGINE:
                 continue
             trust = ""
             if "verified" in app:
@@ -83,7 +92,8 @@ class Bridge(QObject):
                 continue  # Flathub told us more than this computer can
             self.apps[app["id"]] = {
                 "id": app["id"], "name": app["name"], "summary": app["summary"], "category": app.get("category", ""),
-                "developer": app.get("developer") or "Unknown", "kind": cli.TYPES["linux-app"], "level": 0,
+                "developer": app.get("developer") or "Unknown", "level": 0,
+                "kind": cli.TYPES["windows-app" if app["id"].startswith(PREFIX) else "linux-app"],
                 "label": "Not tested yet", "experimental": False, "untested": True, "trust": trust}
             self._addresses[app["id"]] = app.get("icon", "")
 
@@ -138,7 +148,12 @@ class Bridge(QObject):
     @pyqtSlot(str, result="QStringList")
     def picks(self, category):
         """Our own chosen apps, in one category or all of them."""
-        return [app_id for app_id in self._picks if not category or self.apps[app_id]["category"] == category]
+        return [app_id for app_id in self._picks if not app_id.startswith(PREFIX)
+                and (not category or self.apps[app_id]["category"] == category)]
+
+    @pyqtProperty("QStringList", constant=True)
+    def windowsApps(self):
+        return [app_id for app_id in self._picks if app_id.startswith(PREFIX)]
 
     @pyqtProperty("QVariantMap", constant=True)
     def collections(self):
@@ -234,7 +249,7 @@ class Bridge(QObject):
             self._remember(result["apps"])
             seen = {app_id for page in pages for app_id in page}
             seen |= set(self.search(words) if kind == "search" else self.picks(words))
-            pages.append([app["id"] for app in result["apps"] if app["id"] not in seen])
+            pages.append([app["id"] for app in result["apps"] if app["id"] not in seen | {ENGINE}])
             show(state="ready", pages=len(pages), more=result["more"], total=result["total"], error="")
         show(state="loading", error="")
         ask = self.library.search if kind == "search" else self.library.category
@@ -262,7 +277,10 @@ class Bridge(QObject):
                 if result:
                     self._icons[app_id] = QUrl.fromLocalFile(str(result)).toString()
                     self.iconReady.emit(app_id, self._icons[app_id])
-            self._run(lambda: self.online.icon(app_id, address), then, self._painters)
+            if app_id.startswith(PREFIX):  # from the installed app itself
+                self._run(lambda: self.windows.icon(app_id), then, self._painters)
+            else:
+                self._run(lambda: self.online.icon(app_id, address), then, self._painters)
         return ""
 
     @pyqtSlot()
@@ -274,7 +292,7 @@ class Bridge(QObject):
             found = result or {}
             self._remember({"id": key, "name": name, "summary": summary} for key, (name, summary) in found.items())
             self._set_installed(found)
-        self._run(self.flatpak.installed_apps, then)
+        self._run(lambda: {**self.flatpak.installed_apps(), **self.windows.installed_apps()}, then)
 
     def _set_installed(self, ids):
         self._installed = sorted((key for key in ids if key in self.apps), key=lambda key: self.apps[key]["name"].lower())
@@ -299,7 +317,7 @@ class Bridge(QObject):
                  download=result.download if result.download is not None else -1,
                  shared=result.shared_download if result.shared_download is not None else -1)
         show(state="loading")
-        self._run(lambda: self.flatpak.details(app_id), then)
+        self._run(lambda: self._backend(app_id).details(app_id), then)
 
     @pyqtSlot(str, bool)
     def loadAbout(self, app_id, pictures):
@@ -310,7 +328,22 @@ class Bridge(QObject):
                 "available": len((text or {}).get("pictures", [])),
                 "pictures": [QUrl.fromLocalFile(str(path)).toString() for path in paths]}}
             self.aboutChanged.emit()
-        self._run(lambda: (self.online.about(app_id), self.online.pictures(app_id) if pictures else []), then)
+        if app_id.startswith(PREFIX):
+            then(None, None)
+        else:
+            self._run(lambda: (self.online.about(app_id), self.online.pictures(app_id) if pictures else []), then)
+
+    @pyqtSlot(QUrl)
+    def openFile(self, address):
+        """The user chose or double-clicked a Windows file. Ask before anything runs."""
+        def then(result, error):
+            if error:
+                self.message.emit(error, True)
+                return
+            self._remember([{**result, "summary": "Windows app from your own file"}])
+            self.fileReady.emit(result["id"])
+        path = address.toLocalFile()
+        self._run(lambda: self.windows.choose(path), then)
 
     @pyqtSlot()
     def checkUpdates(self):
@@ -326,7 +359,7 @@ class Bridge(QObject):
             self.updatesChanged.emit()
         self._checking = True
         self.updatesChanged.emit()
-        self._run(self.flatpak.updates, then)
+        self._run(lambda: {**self.flatpak.updates(), **self.windows.updates()}, then)
 
     # Changes
 
@@ -345,11 +378,15 @@ class Bridge(QObject):
     def update(self, app_id):
         """Update one app, or everything when the name is empty."""
         self._add("update", app_id)
+        if not app_id:
+            for key in self._updates:
+                if key.startswith(PREFIX):
+                    self._add("update", key)
 
     @pyqtSlot(str)
     def open(self, app_id):
         if app_id in self._installed:
-            self._run(lambda: self.flatpak.start(app_id),
+            self._run(lambda: self._backend(app_id).start(app_id),
                       lambda result, error: error and self.message.emit(error, True))
 
     @pyqtSlot(str)
@@ -389,16 +426,19 @@ class Bridge(QObject):
 
         def work():
             if action == "install":
-                self.flatpak.install_with_progress(app_id, progress, started)
+                self._backend(app_id).install_with_progress(app_id, progress, started)
             elif action == "update":
-                self.flatpak.update_with_progress(app_id or None, progress, started)
+                self._backend(app_id).update_with_progress(app_id or None, progress, started)
             else:
-                self.flatpak.remove_quietly(app_id)
+                self._backend(app_id).remove_quietly(app_id)
         self._run(work, lambda result, error: self._finished(action, app_id, error), self._worker)
 
     def _finished(self, action, app_id, error):
         name = self.apps[app_id]["name"] if app_id else "Everything"
         done = {"install": "is installed", "update": "is up to date", "remove": "is removed. Its settings were kept"}
+        if app_id.startswith(PREFIX):
+            done["remove"] = "is removed"
+            self._icons.pop(app_id, None)
         if error:
             self.message.emit(error if error == "Stopped." else f"{name}: {error}" if app_id else error,
                               error != "Stopped.")
@@ -414,6 +454,8 @@ class Bridge(QObject):
             if action == "install" or action == "remove":
                 wanted = set(self._installed) | {app_id} if action == "install" else set(self._installed) - {app_id}
                 self._set_installed(wanted)
+            if app_id.startswith(PREFIX):
+                self.icon(app_id)  # iconReady tells the screens when it is read
             self.updatesChanged.emit()
         self._job = {}
         self._process = None
@@ -457,6 +499,8 @@ def main():
         sys.stdout.flush()
         os._exit(0)
     bridge.start()
+    if len(sys.argv) == 2:
+        bridge.openFile(QUrl.fromLocalFile(os.path.abspath(sys.argv[1])))
     app.aboutToQuit.connect(bridge.shutDown)
     code = app.exec()
     del engine  # before the bridge it uses

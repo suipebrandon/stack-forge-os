@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Stack Store
+Comment=Install a Windows app from a file
+Exec=stack-store-window %f
+Icon=org.stackforge.Store
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.microsoft.portable-executable;application/x-ms-dos-executable;application/x-msdownload;application/x-msdos-program;application/x-msi;application/x-ms-installer;

@@ -17,7 +17,11 @@
       "properties": {
         "origin": { "type": "string" },
         "flatpakRef": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_][A-Za-z0-9_-]*)+(?!\\n)$" },
-        "exeUrl": { "type": "string" },
+        "exeUrl": { "type": "string", "pattern": "^https://[^\\s]+$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "installer": { "enum": ["nsis", "inno", "msi", "exe"] },
+        "program": { "type": "string", "pattern": "^C:\\\\[^\"]+\\.exe$" },
+        "switches": { "type": "array", "items": { "type": "string" } },
         "apkUrl": { "type": "string" },
         "pwaUrl": { "type": "string" }
       }
@@ -32,6 +36,7 @@
   "allOf": [
     { "if": { "properties": { "type": { "const": "linux-app" } } }, "then": { "properties": { "runtime": { "const": "flatpak" } } } },
     { "if": { "properties": { "runtime": { "const": "flatpak" } } }, "then": { "properties": { "sources": { "required": ["flatpakRef"] } } }, "else": { "required": ["permissions"] } },
+    { "if": { "properties": { "runtime": { "const": "wine" } } }, "then": { "properties": { "id": { "pattern": "^windows\\." }, "sources": { "required": ["exeUrl", "sha256", "installer"] } } } },
     { "if": { "properties": { "type": { "const": "windows-app" } } }, "then": { "properties": { "runtime": { "enum": ["wine", "proton"] } } } },
     { "if": { "properties": { "type": { "const": "windows-game" } } }, "then": { "properties": { "runtime": { "const": "proton" } } } },
     { "if": { "properties": { "type": { "const": "android-app" } } }, "then": { "properties": { "runtime": { "const": "waydroid" } } } },

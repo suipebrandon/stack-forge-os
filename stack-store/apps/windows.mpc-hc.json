@@ -1,0 +1,26 @@
+{
+  "id": "windows.mpc-hc",
+  "name": "MPC-HC",
+  "summary": "Play videos and music",
+  "category": "Video and sound",
+  "developer": "MPC-HC Team",
+  "type": "windows-app",
+  "runtime": "wine",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "experimental",
+  "permissions": [
+    "internet",
+    "sound",
+    "windows-apps-folder"
+  ],
+  "sources": {
+    "origin": "publisher",
+    "exeUrl": "https://github.com/clsid2/mpc-hc/releases/download/2.8.7/MPC-HC.2.8.7.x64.exe",
+    "sha256": "fd08fc63aa583472b1cd36ff9a29029570b27a246d4b06dc0dd402d622de72ef",
+    "installer": "inno",
+    "program": "C:\\Program Files\\MPC-HC\\mpc-hc64.exe"
+  },
+  "version": "2.8.7"
+}

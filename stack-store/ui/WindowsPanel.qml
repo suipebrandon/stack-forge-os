@@ -10,7 +10,7 @@ Banner {
     ink: Theme.ink
     title: "Prefer Windows apps?"
     titleSize: 34
-    note: "See which apps do the same job here. Running Windows apps is coming later."
+    note: "Install them here like any other app, or open your own .exe file."
     textWidth: root.width - 68 - windows.width - 24
     implicitHeight: Math.max(250, content + 110)
 

@@ -67,6 +67,7 @@ ApplicationWindow {
         if (details.state !== "ready") return "Checking\u2026"
         if (details.download < 0) return "Size unknown"
         if (details.shared < 0) return Theme.size(details.download) + ", plus shared parts"
+        if (details.download + details.shared === 0) return "Nothing, it is already here"
         return (details.shared > 0 ? "About " : "") + Theme.size(details.download + details.shared)
     }
 
@@ -83,6 +84,7 @@ ApplicationWindow {
 
     Connections {
         target: root.store
+        function onFileReady(id) { root.askInstall(id) }
         function onMessage(text, problem) { notice.tell(text, problem) }
     }
 

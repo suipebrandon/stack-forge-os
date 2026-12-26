@@ -18,6 +18,7 @@ Run these from the project folder. If `stack-store` is not found afterwards, log
 ```bash
 sudo apt install -y --no-install-recommends python3-pyqt6 python3-pyqt6.qtquick python3-pyqt6.qtqml \
   qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-layouts \
+  qml6-module-qtquick-dialogs \
   qml6-module-qtquick-shapes qml6-module-qtquick-window qml6-module-qtqml-workerscript qt6-svg-plugins
 python3 stack-store/stack-store-window
 ```
@@ -31,7 +32,17 @@ Like Ubuntu's App Center, the Store has no apps inside it. It shows a library th
 - **Flathub, everything**: categories and search ask Flathub, 30 apps at a time, most installed first. Answers are kept for a day, or a week with "Limited internet" on. These apps say "Not tested yet".
 - **Our picks**: the files in `apps/`. They come first, and are the only ones that say "Should work" or "Works, tested".
 
-A Windows library and a separate game library come later, one at a time. The commands below know only our picks.
+- **Windows apps**: the `windows.*.json` files in `apps/`, and any .exe or .msi file the user opens. They are downloaded from their publishers and checked against a fingerprint.
+
+A bigger Windows library and a separate game library come later, one at a time. The commands below know only our picks, and Windows apps are installed in the window only.
+
+## Windows apps
+
+They run with [Wine](https://www.winehq.org) (LGPL), from Flathub. It is downloaded with the first Windows app, about 140 MB plus shared parts. Users never need to know this, so the Store says "Windows support".
+
+Each app lives in `~/.local/share/stackforge/windows/<id>/` and sees only that folder and `Documents/Windows apps`. Removing an app deletes its folder there.
+
+To add one, copy a `windows.*.json` file and take the address, fingerprint and installer kind from [winget-pkgs](https://github.com/microsoft/winget-pkgs). `program` is where the installer puts the app.
 
 ## Commands
 
@@ -64,4 +75,7 @@ Use `"compatibility": "supported"` until someone has installed, opened and remov
 - `stackstore/online.py`: icons, descriptions and pictures from Flathub
 - `ui/`: the screens (Qt Quick), fonts (Barlow, SIL Open Font License) and artwork
 - `../runtime-manager/resolver.py`: decides which runtime an app needs
+- `stack-store-open`: opens an installed Windows app; the app menu uses it
+- `system/`: lets the file manager open .exe and .msi files with the Store
 - `../runtime-manager/flatpak/`: runs Flatpak and explains permissions
+- `../runtime-manager/wine/`: installs and runs Windows apps

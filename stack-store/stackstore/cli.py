@@ -46,6 +46,8 @@ class Store:
         choice = select_runtime(app, self.arch)
         if choice["label"] == "unsupported":
             raise catalog.CatalogError(f"{app['name']} is not supported here. {choice.get('reason', '')}".strip())
+        if choice["runtime"] == "wine":
+            raise catalog.CatalogError(f"{app['name']} is a Windows app. Install and open it in the Stack Store window.")
         if choice["runtime"] != "flatpak":
             raise catalog.CatalogError(f"{TYPES[app['type']]} apps are not available yet. They come in a later stage.")
         return app["sources"]["flatpakRef"]

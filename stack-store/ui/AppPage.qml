@@ -146,7 +146,9 @@ Page {
             }
             Words {
                 Layout.fillWidth: true
-                text: "Flatpak, chosen for you. The app is kept separate from the rest of your computer, except for what is listed under \u201cWhat it can use\u201d."
+                text: root.app.kind === "Windows"
+                    ? "Windows support, set up for you. The app lives in a space of its own. To share files with it, put them in the folder \u201cWindows apps\u201d in your Documents."
+                    : "Flatpak, chosen for you. The app is kept separate from the rest of your computer, except for what is listed under \u201cWhat it can use\u201d."
                 font.pixelSize: 17
                 color: Theme.soft
             }

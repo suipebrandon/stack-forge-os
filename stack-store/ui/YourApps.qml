@@ -49,7 +49,7 @@ Page {
                 app: root.store.app(modelData)
                 ui: root.ui
                 main: false
-                note: "Download: " + Theme.size(root.updates[modelData])
+                note: root.updates[modelData] > 0 ? "Download: " + Theme.size(root.updates[modelData]) : "A newer version is available"
                 Pill {
                     readonly property bool working: root.store.job.id === row.modelData
                     text: working ? root.store.job.percent + "%" : "Update"

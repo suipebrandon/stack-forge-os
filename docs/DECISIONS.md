@@ -32,3 +32,7 @@
 - 2026-12-25: The lock screen uses the Stack Forge wallpaper, also for accounts made before the branding.
 - 2026-12-26: The Store shows all of Flathub, the way Ubuntu's App Center shows the Snap Store. We host and review nothing ourselves. Only our picks may say "Should work" or "Works, tested"; everything else says "Not tested yet", and whether Flathub confirmed the publisher.
 - 2026-12-26: Libraries are connected one at a time: Flathub first, then Windows apps, then games. No code was copied from Ubuntu's App Center, which is under the GPLv3.
+- 2026-12-26: Windows apps run with Wine from Flathub (`org.winehq.Wine`, branch `wow64-25.08`), downloaded with the first Windows app. Users never see its name in the Store or the menu; it is credited in `stack-store/README.md`. Requested by Brandon.
+- 2026-12-26: Every Windows app gets its own space and runs in a closed sandbox: internet, sound, screen and the folder "Windows apps" in Documents, nothing else. Wine's usual access to personal folders is switched off.
+- 2026-12-26: Windows apps are downloaded from their publishers, using addresses and fingerprints from Microsoft's public winget list (MIT licence). A file that does not match its fingerprint is deleted. We host no installers.
+- 2026-12-26: WinDirStat is not offered: it crashed in our test, and an app in a closed space cannot measure the disk.

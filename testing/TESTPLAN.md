@@ -18,6 +18,9 @@
 - T-015 the Store window opens in the VM (from the panel for new accounts, from the menu for older ones); install, stop an install, open, update and remove one app; turn the network off and check that it explains the problem
 - T-016 lock the screen (Meta+L) and wake from sleep: the Stack Forge wallpaper shows, for an old account and a new one
 - T-017 in the VM: every category on the left shows apps from Flathub with icons, "Show more" adds apps, a search finds an app that is not one of our picks, and that app installs, opens and is removed
+- T-018 in the VM: install Notepad++ from "Windows apps", open it from the Store and from the app menu, save a file in Documents and find it in Documents/Windows apps, close it, remove it. Then open an .exe of your own from the Downloads folder. The word Wine appears nowhere
+
+Done outside the VM on 2026-12-26 with an older engine (Wine 9): 7-Zip, MPC-HC, Notepad++ and WinMerge installed and opened; stopping, a wrong file, removal and reinstalling worked; other personal files were not visible to a test app. SumatraPDF and PuTTY were not tried.
 
 ## Hardware matrix (SRS §21, §30) — fill before Beta
 | Machine | CPU/GPU | RAM | Result M1 | Notes |

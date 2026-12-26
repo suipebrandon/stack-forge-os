@@ -87,6 +87,12 @@ Popup {
                     color: Theme.link
                 }
                 Words {
+                    visible: root.appId.startsWith("windows.file.")
+                    Layout.fillWidth: true
+                    text: "This is your own file. Install it only if you trust where it came from. If its installer opens, follow its steps and close it at the end."
+                    color: Theme.link
+                }
+                Words {
                     visible: root.app !== undefined && root.app.untested
                     Layout.fillWidth: true
                     text: "Nobody has tested this app on Stack Forge OS yet." + (root.app && root.app.trust ? " " + root.app.trust : "")
@@ -98,7 +104,9 @@ Popup {
             visible: root.action === "remove" || root.action === "close"
             Layout.fillWidth: true
             color: Theme.soft
-            text: root.action === "remove" ? "Its settings and the files you made stay on this computer."
+            text: root.action === "remove" ? (root.app && root.app.kind === "Windows"
+                    ? "Its settings and anything saved inside the app are deleted too. Files in the folder \u201cWindows apps\u201d stay."
+                    : "Its settings and the files you made stay on this computer.")
                                            : "The Store is still installing or updating. If you close it now, that work stops."
         }
         RowLayout {

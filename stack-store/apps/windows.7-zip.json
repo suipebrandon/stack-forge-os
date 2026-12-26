@@ -1,0 +1,26 @@
+{
+  "id": "windows.7-zip",
+  "name": "7-Zip",
+  "summary": "Open and create zip files",
+  "category": "Tools",
+  "developer": "Igor Pavlov",
+  "type": "windows-app",
+  "runtime": "wine",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "experimental",
+  "permissions": [
+    "internet",
+    "sound",
+    "windows-apps-folder"
+  ],
+  "sources": {
+    "origin": "publisher",
+    "exeUrl": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+    "sha256": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec",
+    "installer": "nsis",
+    "program": "C:\\Program Files\\7-Zip\\7zFM.exe"
+  },
+  "version": "26.06"
+}

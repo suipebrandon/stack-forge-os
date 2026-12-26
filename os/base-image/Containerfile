@@ -45,6 +45,8 @@ COPY --from=project runtime-manager /usr/lib/stackforge/runtime-manager
 RUN find /usr/lib/stackforge -name __pycache__ -prune -exec rm -r {} + \
     && chmod -R u=rwX,go=rX /usr/lib/stackforge \
     && chmod 755 /usr/lib/stackforge/stack-store/stack-store /usr/lib/stackforge/stack-store/stack-store-window \
+      /usr/lib/stackforge/stack-store/stack-store-open \
+    && install -m 644 /usr/lib/stackforge/stack-store/system/*.desktop /usr/share/applications/ \
     && python3 -m compileall -q /usr/lib/stackforge \
     && ln -s ../lib/stackforge/stack-store/stack-store /usr/bin/stack-store \
     && ln -s ../lib/stackforge/stack-store/stack-store-window /usr/bin/stack-store-window \

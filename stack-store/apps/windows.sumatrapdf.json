@@ -1,0 +1,32 @@
+{
+  "id": "windows.sumatrapdf",
+  "name": "SumatraPDF",
+  "summary": "Read PDF files and e-books",
+  "category": "Office",
+  "developer": "Krzysztof Kowalczyk",
+  "type": "windows-app",
+  "runtime": "wine",
+  "architecture": [
+    "x86_64"
+  ],
+  "compatibility": "experimental",
+  "permissions": [
+    "internet",
+    "sound",
+    "windows-apps-folder"
+  ],
+  "sources": {
+    "origin": "publisher",
+    "exeUrl": "https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64-install.exe",
+    "sha256": "1eee71cccd2ea6e94d5bcea54ee2f759844da3e1a0ee2f6045035b1d17b94381",
+    "installer": "exe",
+    "program": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+    "switches": [
+      "-install",
+      "-s",
+      "-d",
+      "C:\\Program Files\\SumatraPDF"
+    ]
+  },
+  "version": "3.6.1"
+}

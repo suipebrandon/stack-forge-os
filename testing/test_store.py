@@ -67,10 +67,10 @@ def texts(metadata):
 def test_catalogue_is_valid():
     apps, errors = catalog.check()
     assert errors == []
-    assert len(apps) == 27
+    assert len(apps) == 33
     for app in apps:
         assert app["summary"] and app["category"] and app["developer"]
-        assert app["sources"]["flatpakRef"] == app["id"]
+        assert app["runtime"] == "wine" or app["sources"]["flatpakRef"] == app["id"]
 
 
 def test_untested_apps_are_not_called_tested():
@@ -185,11 +185,12 @@ def test_problems_are_explained(capsys):
 
 def test_wrong_computer_and_later_stages(capsys):
     assert run(FakeFlatpak(), "install", "gimp", "-y", arch="aarch64") == 1
-    windows = {"id": "org.example.Win", "name": "Win", "type": "windows-app", "runtime": "wine", "architecture": ["x86_64"],
-               "compatibility": "experimental", "sources": {"origin": "x"}, "version": "1", "permissions": []}
+    windows = {"id": "windows.example", "name": "Win", "type": "windows-app", "runtime": "wine", "architecture": ["x86_64"],
+               "compatibility": "experimental", "sources": {"origin": "x", "exeUrl": "https://example.org/a.exe",
+               "sha256": "0" * 64, "installer": "nsis"}, "version": "1", "permissions": []}
     assert catalog.problems(windows) == []
     assert run(FakeFlatpak(), "install", "win", "-y", apps=[windows]) == 1
-    assert "later stage" in capsys.readouterr().err
+    assert "Stack Store window" in capsys.readouterr().err
 
 
 def test_check_online_reports_missing_apps(capsys):
