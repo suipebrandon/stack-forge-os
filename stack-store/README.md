@@ -24,6 +24,15 @@ python3 stack-store/stack-store-window
 
 The packages are about 100 MB if you have no Qt 6 apps yet. Stack Forge OS already includes them.
 
+## Where apps come from
+
+Like Ubuntu's App Center, the Store has no apps inside it. It shows a library that others fill:
+
+- **Flathub, everything**: categories and search ask Flathub, 30 apps at a time, most installed first. Answers are kept for a day, or a week with "Limited internet" on. These apps say "Not tested yet".
+- **Our picks**: the files in `apps/`. They come first, and are the only ones that say "Should work" or "Works, tested".
+
+A Windows library and a separate game library come later, one at a time. The commands below know only our picks.
+
 ## Commands
 
 | Command | What it does |
@@ -45,7 +54,8 @@ Use `"compatibility": "supported"` until someone has installed, opened and remov
 
 ## How it fits together
 
-- `apps/`: one description per app
+- `apps/`: our own picks, one description per app
+- `stackstore/library.py`: everything else on Flathub, by category or search
 - `app-schema.json`: the rules every description must follow
 - `collections.json`: which apps appear in the groups on Explore, Games and Windows apps
 - `alternatives.json`: Linux apps that replace a Windows app

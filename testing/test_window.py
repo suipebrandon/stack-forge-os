@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "stack-store"), str(ROOT / "runtime-manager")]
 from flatpak.backend import Cancelled, Details, FlatpakError
 from flatpak.permissions import Permission
-from stackstore import catalog, cli, window
+from stackstore import catalog, cli, library, window
 from stackstore.online import Online, allowed, plain
 
 GIMP = "org.gimp.GIMP"
@@ -30,8 +30,8 @@ class FakeFlatpak:
     def __init__(self):
         self.apps, self.calls, self.offline, self.hold, self.stopped = set(), [], False, False, False
 
-    def installed(self):
-        return set(self.apps)
+    def installed_apps(self):
+        return {app_id: (app_id.split(".")[-1], "") for app_id in self.apps}
 
     def details(self, app_id):
         if self.offline:
@@ -72,7 +72,7 @@ def app():
 
 @pytest.fixture
 def bridge(app, tmp_path):
-    def offline(url):
+    def offline(url, body=None):
         raise OSError("no internet")
     flatpak = FakeFlatpak()
     made = window.Bridge(cli.Store(flatpak, arch="x86_64"), Online(tmp_path / "cache", offline), tmp_path / "s.json")
@@ -167,7 +167,7 @@ def test_every_screen_loads_without_errors(app, bridge):
         bridge.start()
         until(app, lambda: bridge.ready)
         from PyQt6.QtQml import QQmlExpression
-        for call in ("go('games')", "go('category', 'Graphics')", "find('gimp')", "go('windows')", "go('yours')", f"showApp('{GIMP}')",
+        for call in ("go('games')", "go('category', 'Tools')", "go('category', 'Graphics')", "find('gimp')", "go('windows')", "go('yours')", f"showApp('{GIMP}')",
                      "askInstall('org.kde.krita')", f"askRemove('{GIMP}')", "askUpdateAll()", "goBack()", "go('explore')"):
             expression = QQmlExpression(engine.rootContext(), root, call)
             expression.evaluate()
@@ -186,6 +186,120 @@ def test_every_screen_loads_without_errors(app, bridge):
         qInstallMessageHandler(old)
 
 
+# Flathub's whole library
+
+def hit(app_id, **changes):
+    return {"app_id": app_id, "name": app_id.split(".")[-1], "summary": "An app", "type": "desktop-application",
+            "main_categories": "game", "developer_name": "Someone", "icon": f"https://dl.flathub.org/{app_id}.png",
+            "is_free_license": True, "verification_verified": True, "installs_last_month": 5, "arches": ["x86_64"], **changes}
+
+
+class FakeFlathub:
+    """Two pages of games, and a search that finds one chess game."""
+
+    def __init__(self):
+        self.asked, self.offline = [], False
+
+    def __call__(self, url, body=None):
+        self.asked.append((url, body))
+        if self.offline:
+            raise OSError("no internet")
+        if "/collection/category/game" in url:
+            page = 2 if "page=2&" in url else 1
+            hits = [hit("org.big.One", installs_last_month=9), hit("com.valvesoftware.Steam")] if page == 1 else [hit("org.small.Two")]
+            return json.dumps({"hits": hits, "page": page, "totalPages": 2, "totalHits": 3}).encode()
+        if url.endswith("/search"):
+            assert json.loads(body)["query"] == "chess"
+            return json.dumps({"hits": [hit("org.gnome.Chess")], "page": 1, "totalPages": 1, "totalHits": 1}).encode()
+        raise OSError("not found")
+
+
+@pytest.fixture
+def flathub(bridge):
+    bridge.online.get = FakeFlathub()
+    return bridge.online.get
+
+
+def loaded(app, bridge, name, state="ready"):
+    until(app, lambda: bridge.lists.get(name, {}).get("state") == state)
+
+
+def test_a_category_loads_page_by_page(app, bridge, flathub):
+    bridge.openList("category:Games")
+    loaded(app, bridge, "category:Games")
+    assert bridge.page("category:Games", 0) == ["org.big.One"]  # Steam is among our picks above
+    assert bridge.lists["category:Games"]["more"] and bridge.lists["category:Games"]["total"] == 3
+    bridge.moreOf("category:Games")
+    loaded(app, bridge, "category:Games")
+    assert bridge.page("category:Games", 1) == ["org.small.Two"] and not bridge.lists["category:Games"]["more"]
+    asked = len(flathub.asked)
+    bridge.moreOf("category:Games")
+    bridge.openList("category:Games")
+    assert len(flathub.asked) == asked == 2
+
+
+def test_library_apps_are_labelled_honestly_and_can_be_installed(app, bridge, flathub):
+    bridge.openList("search:Chess")
+    loaded(app, bridge, "search:Chess")
+    chess = bridge.app("org.gnome.Chess")
+    assert chess["label"] == "Not tested yet" and chess["untested"] and chess["level"] == 0
+    assert chess["trust"] == "Publisher confirmed by Flathub. Open source."
+    assert bridge.app("com.valvesoftware.Steam")["label"] == "Should work"
+    ready(app, bridge, "org.gnome.Chess")
+    bridge.install("org.gnome.Chess")
+    until(app, lambda: not bridge.job)
+    assert bridge.installed == ["org.gnome.Chess"]
+
+
+def test_a_category_made_of_several_asks_for_30_apps_in_all(app, bridge, flathub):
+    bridge.openList("category:Tools")
+    loaded(app, bridge, "category:Tools", "failed")
+    assert len(flathub.asked) == 2 and all("per_page=15&" in url for url, _ in flathub.asked)
+
+
+def test_library_offline_then_again(app, bridge, flathub):
+    flathub.offline = True
+    bridge.openList("category:Games")
+    loaded(app, bridge, "category:Games", "failed")
+    assert "internet connection" in bridge.lists["category:Games"]["error"]
+    flathub.offline = False
+    bridge.moreOf("category:Games")
+    loaded(app, bridge, "category:Games")
+    # A saved answer is used without internet, also when it is old.
+    flathub.offline = True
+    saved = library.Library(bridge.online, "x86_64").category("Games", age=0)
+    assert [app["id"] for app in saved["apps"]] == ["org.big.One", "com.valvesoftware.Steam"]
+    for name in ("category:Nonsense", "search:  ", ""):
+        bridge.openList(name)
+        assert name not in bridge.lists
+
+
+def test_apps_from_elsewhere_are_shown_as_installed(app, bridge):
+    bridge.fake.apps = {"org.other.Thing", GIMP}
+    bridge.refresh()
+    until(app, lambda: bridge.ready)
+    assert bridge.installed == [GIMP, "org.other.Thing"] and bridge.app("org.other.Thing")["name"] == "Thing"
+
+
+@pytest.mark.parametrize("bad", [
+    {"app_id": "--system"}, {"app_id": "../../etc/passwd"}, {"app_id": "a.b"}, {"app_id": "-x.y.z"}, {"app_id": None},
+    {"app_id": "org.x.y\n"}, {"app_id": "org.x/y.z"}, {"name": ""}, {"type": "console-application"}, {"arches": ["aarch64"]}])
+def test_unfit_entries_are_dropped(bad):
+    assert library.read({**hit("org.good.App"), **bad}, "x86_64") is None
+
+
+def test_entries_are_cleaned():
+    entry = library.read(hit("org.good.App", name="Nice\u202e\n  app", summary="x" * 999, main_categories=["Strange", "audiovideo"],
+                             installs_last_month=None, verification_verified="yes", developer_name=None), "x86_64")
+    assert entry["name"] == "Nice app" and len(entry["summary"]) == 200 and entry["category"] == "Video and sound"
+    assert entry["installs"] == 0 and entry["verified"] is False and entry["developer"] == ""
+    assert library.read("text", "x86_64") is None
+
+
+def test_every_pick_belongs_to_a_shown_category():
+    assert {app["category"] for app in catalog.check()[0]} <= set(library.CATEGORIES)
+
+
 # Flathub
 
 def test_only_flathub_is_contacted():
@@ -202,7 +316,7 @@ def test_descriptions_become_plain_text():
 def test_saved_files_and_bad_answers(tmp_path):
     answers = {}
 
-    def get(url):
+    def get(url, body=None):
         return answers[url] if url in answers else (_ for _ in ()).throw(OSError("offline"))
     online = Online(tmp_path, get)
     assert online.icon(GIMP) is None and online.about(GIMP) is None

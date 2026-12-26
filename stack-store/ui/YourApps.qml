@@ -46,7 +46,7 @@ Page {
             AppRow {
                 id: row
                 required property string modelData
-                app: root.store.catalogue[modelData]
+                app: root.store.app(modelData)
                 ui: root.ui
                 main: false
                 note: "Download: " + Theme.size(root.updates[modelData])
@@ -128,7 +128,7 @@ Page {
             AppRow {
                 id: entry
                 required property string modelData
-                app: root.store.catalogue[modelData]
+                app: root.store.app(modelData)
                 ui: root.ui
                 Pill {
                     plain: true

@@ -7,7 +7,7 @@ T.AbstractButton {
     id: root
     property var swap
     property var ui
-    readonly property var app: ui.store.catalogue[swap.app]
+    readonly property var app: ui.store.app(swap.app)
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     Layout.fillHeight: true
@@ -26,7 +26,7 @@ T.AbstractButton {
     contentItem: RowLayout {
         id: content
         spacing: 18
-        AppTile { app: root.app; source: root.ui.store.icons[root.swap.app] || "" }
+        AppTile { app: root.app; ui: root.ui }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 2

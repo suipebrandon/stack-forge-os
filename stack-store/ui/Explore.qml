@@ -48,7 +48,7 @@ Page {
         SectionTitle {
             title: "Good first installs"
             link: "See all"
-            onClicked: root.ui.go("list", "All apps", root.ui.store.order)
+            onClicked: root.ui.go("list", "Our picks", root.ui.store.picks(""))
         }
         AppGrid { ids: root.sets.first; ui: root.ui }
     }
@@ -69,8 +69,8 @@ Page {
                     AppTile {
                         required property string modelData
                         size: 54
-                        app: root.ui.store.catalogue[modelData]
-                        source: root.ui.store.icons[modelData] || ""
+                        app: root.ui.store.app(modelData)
+                        ui: root.ui
                     }
                 }
             }

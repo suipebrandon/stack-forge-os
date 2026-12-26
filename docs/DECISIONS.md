@@ -30,3 +30,5 @@
 - 2026-12-25: The Store contacts only flathub.org and dl.flathub.org, over HTTPS, and shows their text without formatting.
 - 2026-12-25: The Windows section is shown now, at Brandon's request, but offers only Linux apps that work today and says that .exe and .msi files cannot be opened yet. Real Windows apps come in Stage 4.
 - 2026-12-25: The lock screen uses the Stack Forge wallpaper, also for accounts made before the branding.
+- 2026-12-26: The Store shows all of Flathub, the way Ubuntu's App Center shows the Snap Store. We host and review nothing ourselves. Only our picks may say "Should work" or "Works, tested"; everything else says "Not tested yet", and whether Flathub confirmed the publisher.
+- 2026-12-26: Libraries are connected one at a time: Flathub first, then Windows apps, then games. No code was copied from Ubuntu's App Center, which is under the GPLv3.

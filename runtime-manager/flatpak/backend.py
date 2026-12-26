@@ -57,7 +57,7 @@ def explain(message):
             or "unable to load summary" in low:
         return "Flathub could not be reached. Check your internet connection and try again."
     if "no such ref" in low or "not found in remote" in low or "nothing matches" in low or "can't find ref" in low:
-        return "Flathub does not have this app under the name in our catalogue."
+        return "Flathub does not offer this app, or not under this name."
     if "not allowed for user" in low or "not authorized" in low:
         return "This change needs the password of an administrator of this computer."
     if "no space left" in low or "not enough disk space" in low:
@@ -115,6 +115,13 @@ class Flatpak:
     def installed(self):
         output = self._read("list", "--app", "--columns=application")
         return {line.strip() for line in output.splitlines() if "." in line}
+
+    def installed_apps(self):
+        """{id: (name, summary)} of every installed app, also those not from our Store."""
+        rows = (line.split("\t") for line in
+                self._read("list", "--app", "--columns=application,name,description").splitlines())
+        return {row[0].strip(): (row[1].strip() or row[0].strip(), row[2].strip())
+                for row in rows if len(row) == 3 and "." in row[0]}
 
     def exists(self, app_id):
         self._read("remote-info", "--system", "--show-ref", REMOTE, app_id)

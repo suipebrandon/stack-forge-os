@@ -8,7 +8,7 @@ Popup {
     property var ui
     property string action
     property string appId
-    readonly property var app: ui.store.catalogue[appId]
+    readonly property var app: appId ? ui.store.app(appId) : undefined
     readonly property string name: app ? app.name : ""
     readonly property var details: ui.store.details[appId] || ({ state: "loading" })
     readonly property var updates: ui.store.updates
@@ -40,7 +40,7 @@ Popup {
             Loader {
                 active: root.app !== undefined
                 visible: active
-                sourceComponent: AppTile { app: root.app; source: root.ui.store.icons[root.appId] || "" }
+                sourceComponent: AppTile { app: root.app; ui: root.ui }
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -85,6 +85,12 @@ Popup {
                     Layout.fillWidth: true
                     text: "This app is experimental. Expect problems, and keep copies of your work."
                     color: Theme.link
+                }
+                Words {
+                    visible: root.app !== undefined && root.app.untested
+                    Layout.fillWidth: true
+                    text: "Nobody has tested this app on Stack Forge OS yet." + (root.app && root.app.trust ? " " + root.app.trust : "")
+                    color: Theme.soft
                 }
             }
         }

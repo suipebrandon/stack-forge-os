@@ -18,7 +18,9 @@ Row {
                 width: 7
                 height: 14
                 radius: 1.5
-                color: index < root.app.level ? "white" : "#3B4D6D"
+                color: index < root.app.level ? "white" : root.app.untested ? "transparent" : "#3B4D6D"
+                border.width: root.app.untested ? 1 : 0
+                border.color: Theme.line
             }
         }
     }

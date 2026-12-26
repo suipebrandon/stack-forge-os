@@ -43,8 +43,8 @@ Banner {
                     AppTile {
                         required property string modelData
                         size: 28
-                        app: root.ui.store.catalogue[modelData]
-                        source: root.ui.store.icons[modelData] || ""
+                        app: root.ui.store.app(modelData)
+                        ui: root.ui
                     }
                 }
             }

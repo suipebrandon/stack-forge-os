@@ -6,15 +6,25 @@ Page {
     property var ui
     property string title
     property var ids: []
-    spacing: 24
+    property string library: "" // the Flathub list shown below our picks
+    spacing: 32
 
     Heading { Layout.fillWidth: true; text: root.title; font.pixelSize: 40 }
-    AppGrid { ids: root.ids; ui: root.ui }
-    Words {
-        visible: root.ids.length === 0
+    ColumnLayout {
+        visible: root.ids.length > 0
         Layout.fillWidth: true
-        text: "No apps match. Check the spelling, or pick a category on the left."
-        font.pixelSize: 17
-        color: Theme.soft
+        spacing: 16
+        Heading { visible: root.library !== ""; Layout.fillWidth: true; text: "Our picks" }
+        AppGrid { ids: root.ids; ui: root.ui }
+    }
+    Loader {
+        active: root.library !== ""
+        visible: active
+        Layout.fillWidth: true
+        sourceComponent: LibrarySection {
+            ui: root.ui
+            name: root.library
+            title: root.ids.length > 0 ? "More on Flathub" : "On Flathub"
+        }
     }
 }

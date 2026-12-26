@@ -48,6 +48,7 @@ Total: roughly 6-8 months. Alpha after about 2 months.
 - [x] A real image build with the Store passes (GitHub Actions, 2026-12-25)
 - [x] The Store opens in the VM and shows Calculator, installed earlier, as "Open" (2026-12-25)
 - [ ] The rest of T-015: install, stop, update and remove an app in the VM, and the offline message
+- [x] All of Flathub in the window: categories, search, games. Tested with a stand-in, not yet with the real Flathub (T-017)
 - [x] Windows page: Linux apps that replace Windows apps. Running .exe files comes in Stage 4
 
 ## Stage 3 must also handle

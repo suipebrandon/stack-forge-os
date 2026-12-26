@@ -4,6 +4,7 @@ Everything here is optional: without internet the Store shows letters and our
 own short summaries instead.
 """
 import html.parser
+import http.client
 import json
 import os
 import pathlib
@@ -11,6 +12,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import zlib
 
 HOSTS = {"flathub.org", "dl.flathub.org"}
 ICON = "https://dl.flathub.org/repo/appstream/x86_64/icons/128x128/{}.png"
@@ -29,15 +31,21 @@ def allowed(url):
     return parts.scheme == "https" and parts.hostname in HOSTS
 
 
-def download(url):
-    """Read a file from Flathub only, also after a redirect."""
+def download(url, body=None):
+    """Read from Flathub only, also after a redirect. A body makes it a question (POST)."""
     if not allowed(url):
         raise OSError(f"refused address: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": "stack-store"})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        if not allowed(response.geturl()):
-            raise OSError(f"refused address: {response.geturl()}")
-        data = response.read(LIMIT + 1)
+    request = urllib.request.Request(url, data=body, headers={
+        "User-Agent": "stack-store", "Accept-Encoding": "gzip", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if not allowed(response.geturl()):
+                raise OSError(f"refused address: {response.geturl()}")
+            data = response.read(LIMIT + 1)
+            if response.headers.get("Content-Encoding") == "gzip":
+                data = zlib.decompressobj(wbits=31).decompress(data, LIMIT + 1)
+    except (http.client.HTTPException, zlib.error) as error:
+        raise OSError(f"broken answer: {error!r}") from None
     if len(data) > LIMIT:
         raise OSError("file too large")
     return data
@@ -72,11 +80,11 @@ class Online:
         self.folder = pathlib.Path(folder or default_folder())
         self.get = get
 
-    def _keep(self, name, fetch):
-        """Return the saved file, fetching it when missing or a month old."""
+    def keep(self, name, fetch, age=MONTH):
+        """Return the saved file, fetching it when missing or older than age."""
         path = self.folder / name
         try:
-            fresh = time.time() - path.stat().st_mtime < MONTH
+            fresh = time.time() - path.stat().st_mtime < age
         except OSError:
             fresh = False
         if not fresh:
@@ -108,26 +116,26 @@ class Online:
                            "icon": icon if allowed(icon) else ""}).encode()
 
     def about(self, app_id):
-        path = self._keep(f"about/{app_id}.json", lambda: self._about(app_id))
+        path = self.keep(f"about/{app_id}.json", lambda: self._about(app_id))
         try:
             return json.loads(path.read_text(encoding="utf-8")) if path else None
         except ValueError:
             path.unlink()
             return None
 
-    def icon(self, app_id):
+    def icon(self, app_id, address=""):
         def fetch():
             try:
-                return self._image(ICON.format(app_id))
+                return self._image(address if allowed(address) else ICON.format(app_id))
             except (OSError, ValueError):
                 url = (self.about(app_id) or {}).get("icon")
                 if not url:
                     raise
                 return self._image(url)
-        return self._keep(f"icons/{app_id}.png", fetch)
+        return self.keep(f"icons/{app_id}.png", fetch)
 
     def pictures(self, app_id):
         urls = (self.about(app_id) or {}).get("pictures", [])
-        found = [self._keep(f"pictures/{app_id}-{number}.png", lambda url=url: self._image(url))
+        found = [self.keep(f"pictures/{app_id}-{number}.png", lambda url=url: self._image(url))
                  for number, url in enumerate(urls)]
         return [path for path in found if path]

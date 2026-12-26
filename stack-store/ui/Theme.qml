@@ -21,13 +21,14 @@ QtObject {
 
     readonly property var categoryColors: ({
         "Internet": "#6DB3F8", "Office": "#5ACBD8", "Graphics": "#F58FA8", "Video and sound": "#BC9AF7",
-        "Games": "#B6E35A", "Development": "#6FD08A", "Tools": "#EBC15A"
+        "Games": "#B6E35A", "Education": "#F0A35E", "Development": "#6FD08A", "Tools": "#EBC15A"
     })
     readonly property var categoryIcons: ({
         "Internet": "internet", "Office": "office", "Graphics": "graphics", "Video and sound": "video",
-        "Games": "games", "Development": "development", "Tools": "tools"
+        "Games": "games", "Education": "education", "Development": "development", "Tools": "tools"
     })
     readonly property var icons: ({
+        "education": "M2 9l10-5 10 5-10 5zM6 11.5v4.5c2 2 10 2 12 0v-4.5M22 9v6",
         "windows": "M3 5h18v14H3zM3 9h18",
         "back": "M14 6l-6 6 6 6",
         "development": "M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12",

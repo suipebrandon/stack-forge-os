@@ -6,7 +6,7 @@ Page {
     property var ui
     property string appId
     readonly property var store: ui.store
-    readonly property var app: store.catalogue[appId]
+    readonly property var app: store.app(appId)
     readonly property var details: store.details[appId] || ({ state: "loading" })
     readonly property var about: store.about[appId] || ({ text: "", pictures: [], available: 0, loaded: false, asked: false })
     readonly property bool working: store.job.id === appId || store.waiting.indexOf(appId) >= 0
@@ -21,12 +21,24 @@ Page {
     RowLayout {
         Layout.fillWidth: true
         spacing: 28
-        AppTile { app: root.app; size: 128; source: root.store.icons[root.appId] || "" }
+        AppTile { app: root.app; size: 128; ui: root.ui }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 6
             Heading { Layout.fillWidth: true; text: root.app.name; font.pixelSize: 44 }
             Words { Layout.fillWidth: true; text: root.app.summary; font.pixelSize: 18; color: Theme.soft }
+            RowLayout {
+                visible: root.app.trust !== ""
+                Layout.fillWidth: true
+                spacing: 8
+                Icon {
+                    readonly property bool confirmed: root.app.trust.startsWith("Publisher confirmed")
+                    name: confirmed ? "ok" : "warn"
+                    size: 18
+                    color: confirmed ? Theme.text : Theme.link
+                }
+                Words { Layout.fillWidth: true; text: root.app.trust; font.pixelSize: 15; color: Theme.soft }
+            }
         }
         Pill {
             visible: root.here && !root.working

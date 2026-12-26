@@ -7,13 +7,12 @@ ApplicationWindow {
     required property var store
     property var trail: [] // pages to go back to
     property var here: ({ page: "explore" })
-    readonly property var categories: ["Internet", "Office", "Graphics", "Video and sound", "Games", "Development", "Tools"]
-        .filter(name => store.order.some(id => store.catalogue[id].category === name))
+    readonly property var categories: store.categories
 
     width: 1280
     height: 860
     minimumWidth: 820
-    minimumHeight: 640
+    minimumHeight: 690
     visible: true
     title: "Stack Store"
     color: Theme.page
@@ -42,8 +41,9 @@ ApplicationWindow {
         else if (place.page === "app") { file = "AppPage.qml"; values.appId = place.title }
         else {
             values.title = place.page === "search" ? "Results for \u201c" + place.title + "\u201d" : place.title
-            values.ids = place.page === "category" ? store.order.filter(id => store.catalogue[id].category === place.title)
+            values.ids = place.page === "category" ? store.picks(place.title)
                        : place.page === "search" ? store.search(place.title) : place.ids
+            values.library = place.page === "category" || place.page === "search" ? place.page + ":" + place.title : ""
         }
         view.setSource(file, values)
     }
@@ -56,7 +56,7 @@ ApplicationWindow {
         if (text === "") goBack()
         else show({ page: "search", title: text, ids: [] })
     }
-    function showApp(id) { if (here.page !== "app" || here.title !== id) go("app", id) }
+    function showApp(id) { if (store.app(id).id && (here.page !== "app" || here.title !== id)) go("app", id) }
     function askInstall(id) { ask.ask("install", id) }
     function askRemove(id) { ask.ask("remove", id) }
     function askUpdateAll() { ask.ask("updateAll", "") }

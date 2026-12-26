@@ -35,7 +35,7 @@ T.AbstractButton {
         AppTile {
             app: root.app
             size: 50
-            source: root.ui.store.icons[root.app.id] || ""
+            ui: root.ui
         }
         ColumnLayout {
             Layout.fillWidth: true

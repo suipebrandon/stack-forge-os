@@ -7,8 +7,7 @@ Page {
     property string show: "All games"
     readonly property string star: "net.supertuxkart.SuperTuxKart"
     readonly property var launchers: ui.store.collections.launchers
-    readonly property var free: ui.store.order.filter(id =>
-        ui.store.catalogue[id].category === "Games" && launchers.indexOf(id) < 0)
+    readonly property var free: ui.store.picks("Games").filter(id => launchers.indexOf(id) < 0)
 
     ColumnLayout {
         Layout.fillWidth: true
@@ -18,7 +17,7 @@ Page {
             Layout.fillWidth: true
             spacing: 8
             Repeater {
-                model: ["All games", "Free on Linux", "Launchers"]
+                model: ["All games", "Our picks", "Launchers"]
                 Pill {
                     id: chip
                     required property string modelData
@@ -42,15 +41,14 @@ Page {
         rowSpacing: 24
         Banner {
             Layout.preferredWidth: 600
-            visible: root.star in root.ui.store.catalogue
             picture: "art/road.svg"
             title: "Race tonight, for free"
             note: "SuperTuxKart is a kart racer you can play alone or with friends."
             AppTile {
-                app: root.ui.store.catalogue[root.star]
-                source: root.ui.store.icons[root.star] || ""
+                app: root.ui.store.app(root.star)
+                ui: root.ui
             }
-            AppButton { app: root.ui.store.catalogue[root.star]; ui: root.ui }
+            AppButton { app: root.ui.store.app(root.star); ui: root.ui }
             Item { Layout.fillHeight: true }
         }
         Banner {
@@ -69,14 +67,21 @@ Page {
         visible: root.show !== "Launchers"
         Layout.fillWidth: true
         spacing: 16
-        SectionTitle { title: "Free games for Linux" }
+        SectionTitle { title: "Our picks, free on Linux" }
         AppGrid { ids: root.free; ui: root.ui }
     }
     ColumnLayout {
-        visible: root.show !== "Free on Linux"
+        visible: root.show !== "Our picks"
         Layout.fillWidth: true
         spacing: 16
         SectionTitle { title: "Bring your own games" }
         AppGrid { ids: root.launchers; ui: root.ui }
+    }
+    LibrarySection {
+        visible: root.show === "All games"
+        ui: root.ui
+        name: "category:Games"
+        title: "All games on Flathub"
+        thing: "games"
     }
 }

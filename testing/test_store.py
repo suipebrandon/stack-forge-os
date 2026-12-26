@@ -200,6 +200,12 @@ def test_check_online_reports_missing_apps(capsys):
 
 # Used by the Store window
 
+def test_installed_apps_with_names():
+    text = "org.gimp.GIMP\tGIMP\tEdit photos\norg.x.NoName\t\t\n\nnonsense\n"
+    backend = Flatpak(run=lambda *a, **o: subprocess.CompletedProcess(a, 0, text, ""))
+    assert backend.installed_apps() == {"org.gimp.GIMP": ("GIMP", "Edit photos"), "org.x.NoName": ("org.x.NoName", "")}
+
+
 def test_collections_name_real_apps():
     known = {app["id"] for app in catalog.check()[0]}
     shown = json.loads((catalog.ROOT / "collections.json").read_text())

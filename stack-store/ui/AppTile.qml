@@ -4,6 +4,7 @@ import QtQuick
 Rectangle {
     id: root
     property var app
+    property var ui
     property string source
     property real size: 64
     readonly property bool loaded: picture.status === Image.Ready
@@ -12,6 +13,15 @@ Rectangle {
     radius: size * 0.235
     color: loaded ? Theme.text : Theme.categoryColors[app.category] || Theme.soft
     Accessible.ignored: true
+
+    // Only icons that are really shown are fetched.
+    function load() { if (ui && app && app.id) source = ui.store.icon(app.id) }
+    Component.onCompleted: load()
+    onAppChanged: load()
+    Connections {
+        target: root.ui ? root.ui.store : null
+        function onIconReady(id, address) { if (root.app && id === root.app.id) root.source = address }
+    }
 
     Image {
         id: picture

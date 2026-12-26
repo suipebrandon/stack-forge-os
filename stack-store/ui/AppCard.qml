@@ -26,7 +26,7 @@ T.AbstractButton {
         spacing: 20
         AppTile {
             app: root.app
-            source: root.ui.store.icons[root.app.id] || ""
+            ui: root.ui
             Layout.alignment: Qt.AlignTop
         }
         ColumnLayout {

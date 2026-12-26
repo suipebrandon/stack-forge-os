@@ -17,7 +17,7 @@ GridLayout {
         model: root.small ? [] : root.ids
         AppCard {
             required property string modelData
-            app: root.ui.store.catalogue[modelData]
+            app: root.ui.store.app(modelData)
             ui: root.ui
         }
     }
@@ -25,7 +25,7 @@ GridLayout {
         model: root.small ? root.ids : []
         AppRow {
             required property string modelData
-            app: root.ui.store.catalogue[modelData]
+            app: root.ui.store.app(modelData)
             ui: root.ui
         }
     }

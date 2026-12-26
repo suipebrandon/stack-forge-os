@@ -13,7 +13,7 @@ from PyQt6.QtCore import QObject, QUrl, pyqtProperty, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QFontDatabase, QGuiApplication, QIcon
 from PyQt6.QtQml import QQmlApplicationEngine
 
-from . import catalog, cli
+from . import catalog, cli, library
 from .online import Online
 
 UI = catalog.ROOT / "ui"
@@ -32,29 +32,35 @@ class Bridge(QObject):
     updatesChanged = pyqtSignal()
     detailsChanged = pyqtSignal()
     aboutChanged = pyqtSignal()
-    iconsChanged = pyqtSignal()
+    listsChanged = pyqtSignal()
+    iconReady = pyqtSignal(str, str)  # app id, file address
     limitedChanged = pyqtSignal()
     message = pyqtSignal(str, bool)  # text, is it a problem
     _done = pyqtSignal(object)  # carries work back to the window's own thread
 
-    def __init__(self, store=None, online=None, settings=None):
+    def __init__(self, store=None, online=None, settings=None, books=None):
         super().__init__()
         self.store = store or cli.Store()
         self.flatpak = self.store.flatpak
         self.online = online or Online()
+        self.library = books or library.Library(self.online, self.store.arch)
         self.settings = pathlib.Path(settings or settings_file())
-        # Only apps this version can really install are shown.
+        # Our picks. Only apps this version can really install are shown.
         self.apps = {app["id"]: self._describe(app) for app in self.store.apps if app["runtime"] == "flatpak"}
+        self._picks = list(self.apps)
+        # Flathub's apps join self.apps when a screen asks for them.
+        self._lists, self._pages, self._addresses = {}, {}, {}
         shown = json.loads((catalog.ROOT / "collections.json").read_text(encoding="utf-8"))
         self._collections = {name: [i for i in ids if i in self.apps] for name, ids in shown.items()}
         swaps = json.loads((catalog.ROOT / "alternatives.json").read_text(encoding="utf-8"))
         self._alternatives = [swap for swap in swaps if swap["app"] in self.apps]
         self._installed, self._updates, self._details, self._about = [], {}, {}, {}
-        self._icons, self._queue, self._job = {}, [], {}
+        self._icons, self._wanted, self._queue, self._job = {}, set(), [], {}
         self._checked = self._checking = self._ready = False
         self._process = None
         self._limited = self._load_limited()
         self._readers = ThreadPoolExecutor(4)
+        self._painters = ThreadPoolExecutor(4)  # icons, apart so that they never delay text
         self._worker = ThreadPoolExecutor(1)  # Flatpak changes run one at a time
         self._done.connect(lambda call: call())
 
@@ -62,7 +68,24 @@ class Bridge(QObject):
         label = self.store.label(app)
         return {"id": app["id"], "name": app["name"], "summary": app["summary"], "category": app["category"],
                 "developer": app["developer"], "kind": cli.TYPES[app["type"]], "level": LEVELS[label],
-                "label": cli.LABELS[label], "experimental": label == "experimental"}
+                "label": cli.LABELS[label], "experimental": label == "experimental", "untested": False, "trust": ""}
+
+    def _remember(self, apps):
+        """Add apps from Flathub or this computer. Our own descriptions stay as they are."""
+        for app in apps:
+            if app["id"] in self._picks:
+                continue
+            trust = ""
+            if "verified" in app:
+                trust = ("Publisher confirmed by Flathub" if app["verified"] else "Publisher not confirmed by Flathub") \
+                    + (". Open source." if app["free"] else ". Not open source.")
+            elif app["id"] in self.apps:
+                continue  # Flathub told us more than this computer can
+            self.apps[app["id"]] = {
+                "id": app["id"], "name": app["name"], "summary": app["summary"], "category": app.get("category", ""),
+                "developer": app.get("developer") or "Unknown", "kind": cli.TYPES["linux-app"], "level": 0,
+                "label": "Not tested yet", "experimental": False, "untested": True, "trust": trust}
+            self._addresses[app["id"]] = app.get("icon", "")
 
     def _run(self, work, then, pool=None):
         """Do work in the background, then call then(result, error) here."""
@@ -104,13 +127,18 @@ class Bridge(QObject):
 
     # Data for the screens
 
-    @pyqtProperty("QVariantMap", constant=True)
-    def catalogue(self):
-        return self.apps
+    @pyqtSlot(str, result="QVariantMap")
+    def app(self, app_id):
+        return self.apps.get(app_id, {})
 
-    @pyqtProperty("QVariantList", constant=True)
-    def order(self):
-        return list(self.apps)
+    @pyqtProperty("QStringList", constant=True)
+    def categories(self):
+        return list(library.CATEGORIES)
+
+    @pyqtSlot(str, result="QStringList")
+    def picks(self, category):
+        """Our own chosen apps, in one category or all of them."""
+        return [app_id for app_id in self._picks if not category or self.apps[app_id]["category"] == category]
 
     @pyqtProperty("QVariantMap", constant=True)
     def collections(self):
@@ -158,29 +186,84 @@ class Bridge(QObject):
     def about(self):
         return self._about
 
-    @pyqtProperty("QVariantMap", notify=iconsChanged)
-    def icons(self):
-        return self._icons
-
     @pyqtSlot(str, result="QStringList")
     def search(self, words):
+        """Matches among our own picks. Flathub's come from openList("search:words")."""
         found = {app["id"] for app in catalog.search(self.store.apps, words)}
-        return [app_id for app_id in self.apps if app_id in found]
+        return [app_id for app_id in self._picks if app_id in found]
+
+    # Flathub's library. A list is named "category:Games" or "search:chess".
+
+    @pyqtProperty("QVariantMap", notify=listsChanged)
+    def lists(self):
+        """{name: {state: loading, ready or failed, pages, more, total, error}}"""
+        return self._lists
+
+    @pyqtSlot(str, int, result="QStringList")
+    def page(self, name, number):
+        pages = self._pages.get(name, [])
+        return pages[number] if 0 <= number < len(pages) else []
+
+    @pyqtSlot(str)
+    def openList(self, name):
+        if name not in self._lists:
+            self.moreOf(name)
+
+    @pyqtSlot(str)
+    def moreOf(self, name):
+        """Load the next page of a list, or try a failed one again."""
+        kind, _, words = name.partition(":")
+        known = self._lists.get(name, {})
+        if known.get("state") == "loading" or (known.get("state") == "ready" and not known["more"]):
+            return
+        if kind == "category" and words not in library.CATEGORIES or not words.strip():
+            return
+        pages = self._pages.setdefault(name, [])
+        number = len(pages) + 1
+        age = library.DAY * (7 if self._limited else 1)
+
+        def show(**values):
+            self._lists = {**self._lists, name: {"pages": len(pages), "more": False, "total": 0, "error": "",
+                                                 **known, **values}}
+            self.listsChanged.emit()
+
+        def then(result, error):
+            if error:
+                show(state="failed", error=error)
+                return
+            self._remember(result["apps"])
+            seen = {app_id for page in pages for app_id in page}
+            seen |= set(self.search(words) if kind == "search" else self.picks(words))
+            pages.append([app["id"] for app in result["apps"] if app["id"] not in seen])
+            show(state="ready", pages=len(pages), more=result["more"], total=result["total"], error="")
+        show(state="loading", error="")
+        ask = self.library.search if kind == "search" else self.library.category
+        self._run(lambda: ask(words, number, age), then)
 
     # Loading
 
     @pyqtSlot()
     def start(self):
         self.refresh()
-        for app_id in self.apps:
-            self._run(lambda app_id=app_id: (app_id, self.online.icon(app_id)), self._got_icon)
         if not self._limited:
             self.checkUpdates()
 
-    def _got_icon(self, result, error):
-        if result and result[1]:
-            self._icons = {**self._icons, result[0]: QUrl.fromLocalFile(str(result[1])).toString()}
-            self.iconsChanged.emit()
+    @pyqtSlot(str, result=str)
+    def icon(self, app_id):
+        """The icon if it is here. Otherwise fetch it, and tell with iconReady."""
+        if app_id in self._icons:
+            return self._icons[app_id]
+        if app_id in self.apps and app_id not in self._wanted:
+            self._wanted.add(app_id)
+            address = self._addresses.get(app_id, "")
+
+            def then(result, error):
+                self._wanted.discard(app_id)
+                if result:
+                    self._icons[app_id] = QUrl.fromLocalFile(str(result)).toString()
+                    self.iconReady.emit(app_id, self._icons[app_id])
+            self._run(lambda: self.online.icon(app_id, address), then, self._painters)
+        return ""
 
     @pyqtSlot()
     def refresh(self):
@@ -188,9 +271,14 @@ class Bridge(QObject):
             if error:
                 self.message.emit(error, True)
             self._ready = True
-            self._installed = [app_id for app_id in self.apps if app_id in (result or ())]
-            self.installedChanged.emit()
-        self._run(self.flatpak.installed, then)
+            found = result or {}
+            self._remember({"id": key, "name": name, "summary": summary} for key, (name, summary) in found.items())
+            self._set_installed(found)
+        self._run(self.flatpak.installed_apps, then)
+
+    def _set_installed(self, ids):
+        self._installed = sorted((key for key in ids if key in self.apps), key=lambda key: self.apps[key]["name"].lower())
+        self.installedChanged.emit()
 
     @pyqtSlot(str)
     def loadDetails(self, app_id):
@@ -325,8 +413,7 @@ class Bridge(QObject):
                 self.detailsChanged.emit()
             if action == "install" or action == "remove":
                 wanted = set(self._installed) | {app_id} if action == "install" else set(self._installed) - {app_id}
-                self._installed = [key for key in self.apps if key in wanted]
-                self.installedChanged.emit()
+                self._set_installed(wanted)
             self.updatesChanged.emit()
         self._job = {}
         self._process = None
@@ -340,6 +427,7 @@ class Bridge(QObject):
         if self._process and self._process.poll() is None:
             self._process.terminate()
         self._readers.shutdown(wait=False, cancel_futures=True)
+        self._painters.shutdown(wait=False, cancel_futures=True)
         self._worker.shutdown(wait=False, cancel_futures=True)
 
 
